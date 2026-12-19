@@ -1,0 +1,52 @@
+{
+  "status": "installed-and-dmg-verified",
+  "version": "1.1.5",
+  "build": 95,
+  "platform": "macOS arm64 egui",
+  "date": "2026-12-19",
+  "source": {
+    "path": "upstream/mac-reader-footer-1.1.5/manifest.json",
+    "sha256": "b4516db5033a17952dd8c7c61cec481b4dab2fa5851c70f1e45d4809778d5840"
+  },
+  "installedExecutableSha256": "ac49820e6b4c5d1f4713e5a6123da2333bc26525191c7b761f699ec5d53d10c3",
+  "installerSha256": "8f669aafe24f3981a9100747d7e328dbe9d39241087f78d2a4a5cb145ee20bc4",
+  "installerBytes": 911168629,
+  "bundleInventorySha256": "9dae6177ae8cb9e19938632dd21d0805dbb062dcb6ffeade18e8c4f2149940b1",
+  "checks": {
+    "optimizedBuildAndSigning": "passed",
+    "verificationScope": "Focused on the the embedded PDF Reader\u2019s footer.",
+    "verifiedSourceInventories": 12,
+    "mountedInstallerAndInstalledBundleMatch": true,
+    "matchedBundleEntries": 2751,
+    "strictDeepCodeSignatureVerified": true,
+    "readerFooter": {
+      "platform": "macOS",
+      "version": "1.1.5",
+      "build": 95,
+      "priorEmbeddedRelocationButtons": 1,
+      "embeddedRelocationButtons": 0,
+      "embeddedNextPage": 2,
+      "embeddedZoomAfterClickPercent": 300,
+      "standalonePDFToolsCanMoveControlsToToolbar": true,
+      "standalonePDFToolsCanMoveControlsToRail": true,
+      "fixturePages": 3,
+      "signedNativeSmokeExitCode": 0
+    }
+  },
+  "delivery": {
+    "installedVersion": "1.1.5 (95)",
+    "runningSessionsPreserved": [
+      "1.1.3 (93)"
+    ],
+    "needsRelaunchForExistingWindow": true
+  },
+  "buildMeasurements": {
+    "initialCompileAndInterruptedLinkSeconds": 929.946,
+    "finalCargoSeconds": 21.88,
+    "packagingOnlySeconds": 81.706,
+    "minimumObservedFreeBytes": 9188876288
+  },
+  "limits": [
+    "The bundled notice inventory retains the previously known missing full license text for simd_helpers 0.1.0."
+  ]
+}
