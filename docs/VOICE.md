@@ -36,7 +36,7 @@ To review a take or enter its transcript yourself, choose **Record with micropho
 
 ## Read a PDF aloud
 
-On Mac, start Raphael with the headphones on the open PDF or EPUB. **Pause** holds the playback position and reading highlight. **Resume** continues from that position. Drag the grip on the floating panel to move it. While reading, Raphael prepares the next passage in the background. If a Reader window stays open across a Mac update, starting read aloud again uses the updated helper and continues beyond the first sentence.
+On Mac, start Raphael with the headphones on the open PDF or EPUB. **Pause** holds the playback position and reading highlight. **Resume** continues from that position. Drag the grip on the floating panel to move it. While reading, Raphael prepares the next passage in the background. Natural phrase breaks reduce mid-sentence pauses. On Mac, the player trims excess silence from generated audio and applies a five-millisecond fade at an abrupt ending. If a Reader window stays open across a Mac update, starting read aloud again uses the updated helper and continues beyond the first sentence.
 
 In side-by-side PDF view, **Read selection aloud** reads the text you selected in that pane. On .txt and .text files, the headphones start the open document. Long Markdown documents and plain-text selections stream in short passages. The macOS clipboard service reports when its 4 MiB limit is exceeded.
 

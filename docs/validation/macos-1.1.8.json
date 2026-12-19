@@ -1,0 +1,104 @@
+{
+  "status": "installed-and-dmg-verified",
+  "version": "1.1.8",
+  "build": 98,
+  "platform": "macOS arm64 egui",
+  "date": "2026-12-19",
+  "source": {
+    "path": "upstream/mac-voice-pauses-1.1.8/manifest.json",
+    "sha256": "dd8bb60367b8e8d99d3c6d4a8eec21508e466ed07dee72581280c439874341ae"
+  },
+  "installedExecutableSha256": "32cf7138aa3780e937755c362e952090adc02efd04b315d029c01ba2fb11c264",
+  "installerSha256": "0363bb1dfa9c96b7ef74f9c8432ba50cbac62a7f8cb34c8829eccb8051f0af43",
+  "installerBytes": 910769739,
+  "bundleInventorySha256": "5aba02a15fa1b31b6f47ad4fa3d11ca6e04fa5cda8b005d0e06c09f610cc731e",
+  "checks": {
+    "optimizedBuildAndSigning": "passed",
+    "verificationScope": "Focused on the audible cadence of consecutive Raphael passages and natural text boundaries.",
+    "verifiedSourceInventories": 12,
+    "mountedInstallerAndInstalledBundleMatch": true,
+    "matchedBundleEntries": 2751,
+    "strictDeepCodeSignatureVerified": true,
+    "voicePacing": {
+      "signedNative": {
+        "exercise": "Open PDF on page 11, start from top headphones, pause, resume and stop",
+        "sequences": [
+          0,
+          1,
+          2
+        ],
+        "observedNextPassageRequests": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        "pausedSeconds": 0.65,
+        "amberMarkerPixelCounts": {
+          "before": 0,
+          "paused": 41972,
+          "resumed": 168839,
+          "stopped": 0
+        },
+        "generatedRuntimePostEosFrames": 1,
+        "cleanup": "no fixture audio processes remain"
+      },
+      "edges": {
+        "protectedReleaseSamples": 120,
+        "releaseMilliseconds": 5,
+        "interiorPCM": "byte-identical",
+        "testedFragmentBytes": [
+          1,
+          139,
+          480,
+          8091
+        ]
+      },
+      "acousticMeasurement": {
+        "playbackRate": 0.79,
+        "joins": 6,
+        "medianQuietJoinMs": [
+          350,
+          185
+        ],
+        "maximumQuietJoinMs": [
+          480,
+          320
+        ],
+        "generatedMedianSoftTailMs": [
+          500,
+          310
+        ],
+        "realSentenceFinalTwoWordsWhisperMatches": [
+          5,
+          5
+        ],
+        "realSentences": 6,
+        "syntheticFinalWordsPreserved": 7,
+        "syntheticFinalWordsTested": 7
+      },
+      "compatibility": "Earlier Reader continuation, pause/resume, EOF and model cleanup passed."
+    }
+  },
+  "delivery": {
+    "installedVersion": "1.1.8 (98)",
+    "runningSessionsPreserved": [],
+    "needsRelaunchForExistingWindow": false,
+    "verifiedRunningMain": "Build 98 at /Applications/Polymath.app with the original PDF restored to saved page 13 after the older process quit normally.",
+    "unusedRollbackRemoved": true,
+    "supersededRawVolumeFreeIncreaseBytes": 397991936
+  },
+  "buildMeasurements": {
+    "canonicalCargoSeconds": 187.0,
+    "packagingOnlySeconds": 89.608,
+    "minimumObservedFreeBytes": 13854052352,
+    "cachedCargoRecheckSeconds": 1.71
+  },
+  "limits": [
+    "The bundled notice inventory retains the previously known missing full license text for simd_helpers 0.1.0."
+  ]
+}

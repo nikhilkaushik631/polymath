@@ -1,0 +1,64 @@
+{
+  "source_commit": "052924ef494a5d22ac94c4a8c8b8a317c84ec7c6",
+  "source_manifest_sha256": "a3b7e97f876c6eb1021e0b10a83ed6df3b8846a5dde35886d5b2211ca94a99d8",
+  "dependency_freeze_sha256": "d3b0d38a936f422c7fa44060dcba8b59979c3d804a6f2748999d7c09882274ce",
+  "packaging_profile_sha256": "9489fd5c50229993198a06f4a7cdd34cf8ae0448ff1d0420f9796d18a0579692",
+  "requirements_sha256": {
+    "requirements.txt": "7d711e5aabe9ba693d336db8e382a792ae5b95e0deb3439dbafe440e31645b69",
+    "requirements-mlx.txt": "f7b4624f95269d3e23609eba954294a1ad9ecc7b5e604cd327f16302630fe6ed",
+    "requirements-nodeps.txt": "4fa50e19b16ab098a45c0bda288d10e5f298554d8dff0f2cbe969dcbf4d4835d"
+  },
+  "build_constraints_sha256": "ad74e12cbf08c446575b4c43106925ed52be9d045ae9a6afe33838e1bf083ac6",
+  "status": "reviewed-for-build-not-runtime-validated",
+  "review_scope": "Exact upstream requirement/Python/wheel metadata audit; selected package source import inspection; preserves documented no-deps engine overrides. Installation and inference are not validated.",
+  "metadata_inventory": "metadata-inventory.json",
+  "metadata_inventory_sha256": "9462095cf7435cfd636b31b93acccb64ab6142d64242ae9553c1fffbd6570ec9",
+  "base_freeze_sha256": "742c032351efd4b67434de85144a6505acbb8c9790e33c20c59a293aa87a63c1",
+  "changes": [
+    "Pillow12.3.0 ->13.0.0 to satisfy frozen target",
+    "pip25.0.1 ->26.0 to apply pinned isolated-build constraints",
+    "Add sounddevice0.5.3 required exactly by mlx-audio0.4.1",
+    "Add sentencepiece0.2.3 required by mlx-lm0.31.1"
+  ],
+  "intentional_metadata_overrides": [
+    {
+      "package": "mlx-audio==0.4.1",
+      "requires": "huggingface_hub>=1.0, transformers>=5.0.0",
+      "frozen": "huggingface_hub0.36.2, transformers4.57.3",
+      "evidence": "Existing exact engine version and freeze; target requirements-mlx.txt explicitly installs --no-deps and requires transformers4.57 compatibility; existing backend cached-model/transformers shims retained. Actual frozen import/inference still required."
+    },
+    {
+      "package": "mlx-lm==0.31.1",
+      "requires": "transformers>=5.0.0",
+      "frozen": "transformers4.57.3",
+      "evidence": "Target requirements-nodeps/MLX compatibility comments and retained converter imports; same engine pin as prior runtime."
+    },
+    {
+      "package": "omnivoice==0.2.1",
+      "requires": "transformers>=5.3.0",
+      "frozen": "transformers4.57.3",
+      "evidence": "Target requirements.txt states HiggsAudioV2TokenizerModel is vendored from5.x; backend/vendor and transformers5_compat retained."
+    }
+  ],
+  "excluded_metadata_dependencies": {
+    "omnivoice": [
+      "gradio",
+      "tensorboardx",
+      "webdataset"
+    ],
+    "qwen-tts": [
+      "gradio"
+    ]
+  },
+  "expected_wheel_expansion_bytes": 1752002947,
+  "expected_wheel_download_bytes": 501524712,
+  "runtime_verified": false,
+  "transitive_audit": "transitive-audit.json",
+  "transitive_audit_sha256": "5304e52886b546faf3c0919ad5686ced5b4e283523800db892a79432f9bb5147",
+  "format_review": {
+    "previous_freeze_sha256": "be04b9d930f835be02e8b35f0a13e7242556c81e27c392dc8688cf1137518db7",
+    "change": "Sort by package name to match pip freeze; package/version/Git-pin sets are identical.",
+    "verified_against_installed_freeze_sha256": "d3b0d38a936f422c7fa44060dcba8b59979c3d804a6f2748999d7c09882274ce",
+    "runtime_verified": false
+  }
+}

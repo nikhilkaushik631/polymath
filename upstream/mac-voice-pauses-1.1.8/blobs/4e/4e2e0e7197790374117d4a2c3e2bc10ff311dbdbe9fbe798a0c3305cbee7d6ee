@@ -1,0 +1,172 @@
+#!/usr/bin/env python3
+"""Generate original, deterministic High 4:2:2 10-bit I_PCM media for native QA.
+
+Standard-library only. Uses the specification-based packet grammar in the staged
+Slides frame tests; no encoder executable, downloaded asset, or third-party movie.
+The MP4 contains 100 16x16 IDR pictures at 10 fps, no audio, and no HDR signaling.
+"""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import struct
+
+
+def u16(value):
+    return struct.pack(">H", value)
+
+
+def u32(value):
+    return struct.pack(">I", value)
+
+
+def box(kind, payload):
+    return u32(len(payload) + 8) + kind.encode("ascii") + payload
+
+
+def fullbox(kind, payload, flags=0):
+    return box(kind, u32(flags) + payload)
+
+
+class Bits:
+    def __init__(self):
+        self.bits = []
+
+    def put(self, value, count=1):
+        assert 0 <= value < 1 << count
+        self.bits.extend((value >> bit) & 1 for bit in reversed(range(count)))
+
+    def ue(self, value):
+        value += 1
+        self.put(0, value.bit_length() - 1)
+        self.put(value, value.bit_length())
+
+    def se(self, value):
+        self.ue(-2 * value if value <= 0 else 2 * value - 1)
+
+    def align(self):
+        while len(self.bits) % 8:
+            self.put(0)
+
+    def finish(self):
+        self.put(1)  # rbsp_stop_one_bit
+        self.align()
+        return bytes(sum(bit << (7 - index) for index, bit in enumerate(self.bits[at:at + 8]))
+                     for at in range(0, len(self.bits), 8))
+
+
+def nal(kind, bits):
+    escaped = bytearray([0x60 | kind])
+    zeros = 0
+    for value in bits.finish():
+        if zeros == 2 and value <= 3:
+            escaped.append(3)
+            zeros = 0
+        escaped.append(value)
+        zeros = zeros + 1 if value == 0 else 0
+    return bytes(escaped)
+
+
+def configuration():
+    s = Bits()
+    for value in (122, 0, 30):  # High 4:2:2, no constraints, level 3.0
+        s.put(value, 8)
+    for value in (0, 2, 2, 2):  # SPS id, chroma_format_idc, Y/C depth minus 8
+        s.ue(value)
+    s.put(0)  # transform bypass
+    s.put(0)  # scaling matrix absent
+    for value in (0, 2, 1):  # frame_num bits minus 4, POC type, reference count
+        s.ue(value)
+    s.put(0)  # frame_num gaps
+    s.ue(0)  # one macroblock wide
+    s.ue(0)  # one macroblock high
+    s.put(1)  # progressive frame_mbs_only
+    s.put(1)  # direct_8x8_inference
+    s.put(0)  # no cropping
+    s.put(0)  # no VUI/HDR/color signaling
+    p = Bits()
+    p.ue(0)
+    p.ue(0)
+    p.put(0)  # CAVLC
+    p.put(0)
+    for value in (0, 0, 0):
+        p.ue(value)
+    p.put(0)
+    p.put(0, 2)
+    for _ in range(3):
+        p.se(0)
+    p.put(1)  # deblocking control present
+    p.put(0)
+    p.put(0)
+    return nal(7, s), nal(8, p)
+
+
+def sample(reverse):
+    w = Bits()
+    for value in (0, 7, 0):  # first MB, I slice, PPS id
+        w.ue(value)
+    w.put(0, 4)  # IDR frame_num
+    w.ue(reverse)  # alternating idr_pic_id
+    w.put(0)
+    w.put(0)
+    w.se(0)
+    w.ue(1)  # deblocking disabled
+    w.ue(25)  # I_PCM
+    w.align()
+    for pixel in range(256):
+        white = (pixel % 16 >= 8) != bool(reverse)
+        w.put((235 if white else 16) << 2, 10)
+    for _ in range(2 * 8 * 16):  # two full-height 4:2:2 chroma planes
+        w.put(512, 10)
+    encoded = nal(5, w)
+    return u32(len(encoded)) + encoded
+
+
+def movie():
+    sps, pps = configuration()
+    # Alternate the two complementary pictures every 0.5 seconds.
+    samples = [sample((index // 5) % 2) for index in range(100)]
+    ftyp = box("ftyp", b"isom" + u32(512) + b"isomiso2avc1mp41")
+    mdat = box("mdat", b"".join(samples))
+    matrix = b"".join(u32(value) for value in (65536, 0, 0, 0, 65536, 0, 0, 0, 1 << 30))
+    mvhd = fullbox("mvhd", u32(0) * 2 + u32(1000) + u32(10000) + u32(65536)
+                   + u16(256) + bytes(10) + matrix + bytes(24) + u32(2))
+    tkhd = fullbox("tkhd", u32(0) * 2 + u32(1) + u32(0) + u32(10000)
+                   + bytes(16) + matrix + u32(16 << 16) * 2, flags=7)
+    mdhd = fullbox("mdhd", u32(0) * 2 + u32(10) + u32(100) + u16(0x55C4) + u16(0))
+    hdlr = fullbox("hdlr", u32(0) + b"vide" + bytes(12) + b"Original High422 fixture\0")
+    avcc = bytes((1, 122, 0, 30, 0xFF, 0xE1)) + u16(len(sps)) + sps
+    avcc += b"\1" + u16(len(pps)) + pps + bytes((0xFE, 0xFA, 0xFA, 0))
+    visual = bytes(6) + u16(1) + bytes(16) + u16(16) * 2 + u32(72 << 16) * 2
+    visual += u32(0) + u16(1) + bytes(32) + u16(24) + u16(0xFFFF)
+    assert len(visual) == 78
+    stsd = fullbox("stsd", u32(1) + box("avc1", visual + box("avcC", avcc)))
+    stts = fullbox("stts", u32(1) + u32(100) + u32(1))
+    stsc = fullbox("stsc", u32(1) + u32(1) + u32(100) + u32(1))
+    stsz = fullbox("stsz", u32(0) + u32(100) + b"".join(u32(len(data)) for data in samples))
+    stco = fullbox("stco", u32(1) + u32(len(ftyp) + 8))
+    stss = fullbox("stss", u32(100) + b"".join(u32(index) for index in range(1, 101)))
+    stbl = box("stbl", stsd + stts + stsc + stsz + stco + stss)
+    dinf = box("dinf", fullbox("dref", u32(1) + fullbox("url ", b"", flags=1)))
+    minf = box("minf", fullbox("vmhd", bytes(8), flags=1) + dinf + stbl)
+    moov = box("moov", mvhd + box("trak", tkhd + box("mdia", mdhd + hdlr + minf)))
+    return ftyp + mdat + moov
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("output", type=Path)
+    args = parser.parse_args()
+    data = movie()
+    # An exclusive write prevents accidentally overwriting a user's file.
+    with args.output.open("xb") as out:
+        out.write(data)
+    print(json.dumps({"file": str(args.output), "bytes": len(data),
+                      "sha256": hashlib.sha256(data).hexdigest(), "frames": 100,
+                      "fps": 10, "seconds": 10, "codedSize": [16, 16],
+                      "chroma": "4:2:2", "bitsY": 10, "bitsC": 10,
+                      "audio": False, "allIdr": True}, indent=2))
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,93 @@
+"""Writer review acceptance inside the existing, isolated native candidate.
+
+Uses the target Writer command schemas, never global input or user documents.
+Ribbon pointer interaction is covered by the separate real egui menu regression;
+these checks cover native rendering, host activation, undo and disk reopening.
+"""
+from utilities_catalogue_smoke import digest, require
+
+
+def comment_semantics(comments):
+    by_id = {item['id']: item['text'] for item in comments}
+    return sorted((item['text'], item['author'], item['resolved'],
+                   by_id[item['parent']] if item['parent'] is not None else '')
+                  for item in comments)
+
+
+def run_writer_routes(call, execute, ui, shot, report, out):
+    call('app.workspace', {'workspace': 'writer'})
+    execute('writer', 'file.new')
+    text = 'Juniper review fixture. Cedar remains unchanged.'
+    execute('writer', 'document.setText', {'text': text})
+    roots = []
+    for word in ('Juniper', 'Cedar'):
+        execute('writer', 'select.text', {'text': word})
+        roots.append(execute('writer', 'review.newComment', {'text': word + ' comment'})['id'])
+    execute('writer', 'review.reply', {'id': roots[0], 'text': 'Juniper reply'})
+    execute('writer', 'review.resolveComment', {'id': roots[0], 'value': True})
+    comments = execute('writer', 'review.comments')
+    require(len(comments) == 3 and sum(item['resolved'] for item in comments) == 2,
+            'Owned Writer fixture has one resolved thread and one open comment')
+    require(all(item['author'] == 'Polymath User' for item in comments),
+            'Fresh embedded Writer comments use the host author without imported preferences')
+    saved = out / 'fixtures' / 'full-target-writer-comments.docx'
+    execute('writer', 'file.saveAs', {'path': str(saved)})
+    saved_hash = digest(saved)
+    expected = comment_semantics(comments)
+    execute('writer', 'file.close')
+    call('app.open', {'path': str(saved), 'edit': True})
+    require(comment_semantics(execute('writer', 'review.comments')) == expected,
+            'DOCX disk reopen preserves comment text, authors, resolution and reply threading')
+    require(execute('writer', 'document.text')['text'].strip() == text,
+            'DOCX disk reopen preserves the body text')
+    execute('writer', 'select.text', {'text': 'Cedar'})
+    execute('writer', 'ui.tab', {'tab': 'Review'})
+    execute('writer', 'view.commentsPane', {'value': True})
+    identity = ui('writer', 'ui.inspect')['document']
+    before = execute('writer', 'review.comments')
+    selection = execute('writer', 'document.selection')
+    require(selection['text'] == 'Cedar', 'Review fixture retains a nonempty Cedar selection')
+    for dark in (False, True):
+        mode = 'dark' if dark else 'light'
+        call('app.theme', {'dark': dark})
+        shot('full-target-writer-review-' + mode)
+        for params, count, label in (({'resolved': True}, 1, 'resolved'),
+                                      ({'all': True}, 0, 'all')):
+            execute('writer', 'review.deleteComment', params)
+            after = execute('writer', 'review.comments')
+            require(len(after) == count, 'Writer deletes the requested comment set')
+            after_selection = execute('writer', 'document.selection')
+            require(after_selection['text'] == selection['text']
+                    and after_selection['format'] == selection['format'],
+                    'Bulk deletion retains selected visible text and formatting as anchors move')
+            if count:
+                require(after[0]['text'].strip() == 'Cedar comment' and not after[0]['resolved'],
+                        'Deleting resolved threads preserves the open comment')
+            shot(f'full-target-writer-review-{mode}-delete-{label}')
+            call('app.workspace', {'workspace': 'home'})
+            call('app.workspace', {'workspace': 'writer'})
+            require(ui('writer', 'ui.inspect')['document'] == identity,
+                    'Workspace switching retains the edited Writer document identity')
+            execute('writer', 'edit.undo')
+            require(execute('writer', 'review.comments') == before,
+                    'One native Undo restores every reported comment, reply, ID and anchor start')
+            require(execute('writer', 'document.selection') == selection,
+                    'Bulk-comment Undo preserves the selected document text and format')
+            execute('writer', 'edit.redo')
+            require(execute('writer', 'review.comments') == after,
+                    'One native Redo reapplies the same deletion')
+            require(execute('writer', 'document.selection') == after_selection,
+                    'Redo restores the post-deletion selection endpoints and format')
+            execute('writer', 'edit.undo')
+            require(execute('writer', 'review.comments') == before,
+                    'Final Undo returns the owned fixture to its initial comment state')
+            require(execute('writer', 'document.text')['text'].strip() == text
+                    and digest(saved) == saved_hash,
+                    'Review actions never rewrite the saved source or remove body text')
+    report['checks'].append({
+        'name': 'Full target Writer review, threaded DOCX reopen and parked undo/redo',
+        'status': 'passed',
+        'savedSha256': saved_hash,
+        'input': 'Authenticated native command handlers; renderer captures in light/dark.',
+        'limits': 'Physical ribbon clicks are not claimed; separate egui menu test covers both delete choices.',
+    })

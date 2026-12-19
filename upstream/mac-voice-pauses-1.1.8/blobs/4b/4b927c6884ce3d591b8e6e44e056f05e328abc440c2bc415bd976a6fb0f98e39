@@ -1,0 +1,691 @@
+//! An explicitly started, local microphone take for the cloned-voice form.
+use std::fs;
+use std::io::{Read, Seek, SeekFrom, Write};
+use std::path::{Path, PathBuf};
+use std::process::{Child, Command, Stdio};
+use std::sync::{Arc, mpsc};
+use std::thread::JoinHandle;
+use std::time::{Duration, Instant};
+
+pub(crate) const MAX_SAMPLE_SECONDS: u64 = 30;
+
+pub(crate) fn available() -> bool {
+    cfg!(target_os = "macos") && recorder_path().is_ok_and(|path| path.is_file())
+}
+
+fn recorder_path() -> Result<PathBuf, String> {
+    std::env::current_exe()
+        .map(|path| path.with_file_name("PolymathRecorder"))
+        .map_err(|e| format!("Could not locate the microphone recorder: {e}"))
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub(crate) enum SamplePhase {
+    #[default]
+    Idle,
+    Requesting,
+    Recording,
+    Finishing,
+}
+
+struct PrivateTake {
+    audio: PathBuf,
+    directory: PathBuf,
+}
+
+impl PrivateTake {
+    fn create() -> Result<Self, String> {
+        let mut bytes = [0u8; 16];
+        fs::File::open("/dev/urandom")
+            .and_then(|mut random| random.read_exact(&mut bytes))
+            .map_err(|e| format!("Could not create a private sample name: {e}"))?;
+        let directory = std::env::temp_dir().join(format!(
+            "polymath-voice-sample-{:032x}",
+            u128::from_ne_bytes(bytes)
+        ));
+        let mut builder = fs::DirBuilder::new();
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::DirBuilderExt;
+            builder.mode(0o700);
+        }
+        builder
+            .create(&directory)
+            .map_err(|e| format!("Could not create a private sample folder: {e}"))?;
+        Ok(Self {
+            audio: directory.join("take.wav"),
+            directory,
+        })
+    }
+}
+
+impl Drop for PrivateTake {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.directory);
+    }
+}
+
+pub(crate) struct RecordedSample {
+    take: Arc<PrivateTake>,
+    duration: Duration,
+}
+
+impl RecordedSample {
+    pub(crate) fn path(&self) -> &Path {
+        &self.take.audio
+    }
+
+    pub(crate) fn duration(&self) -> Duration {
+        self.duration
+    }
+}
+
+struct Capture {
+    child: Child,
+    take: Arc<PrivateTake>,
+    requested_at: Instant,
+    started_at: Option<Instant>,
+    finishing_at: Option<Instant>,
+}
+
+#[derive(Default)]
+pub(crate) struct SampleRecorder {
+    capture: Option<Capture>,
+    preview: Option<(Child, Arc<PrivateTake>)>,
+}
+
+impl SampleRecorder {
+    pub(crate) fn phase(&self) -> SamplePhase {
+        match self.capture.as_ref() {
+            None => SamplePhase::Idle,
+            Some(c) if c.finishing_at.is_some() => SamplePhase::Finishing,
+            Some(c) if c.started_at.is_some() => SamplePhase::Recording,
+            Some(_) => SamplePhase::Requesting,
+        }
+    }
+
+    pub(crate) fn elapsed(&self) -> Duration {
+        self.capture
+            .as_ref()
+            .and_then(|c| c.started_at)
+            .map(|at| at.elapsed().min(Duration::from_secs(MAX_SAMPLE_SECONDS)))
+            .unwrap_or_default()
+    }
+
+    pub(crate) fn start(&mut self, finish_on_pause: bool) -> Result<(), String> {
+        if !available() {
+            return Err("The bundled Mac microphone recorder is unavailable.".into());
+        }
+        self.start_with(&recorder_path()?, finish_on_pause)
+    }
+
+    fn start_with(&mut self, helper: &Path, finish_on_pause: bool) -> Result<(), String> {
+        if self.capture.is_some() {
+            return Err("A sample recording is already in progress.".into());
+        }
+        self.stop_preview();
+        let take = Arc::new(PrivateTake::create()?);
+        let child = Command::new(helper)
+            .arg(if finish_on_pause {
+                "--clone-sample"
+            } else {
+                "--sample"
+            })
+            .arg(&take.audio)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::null())
+            .stderr(Stdio::piped())
+            .spawn()
+            .map_err(|e| format!("Could not start the microphone recorder: {e}"))?;
+        self.capture = Some(Capture {
+            child,
+            take,
+            requested_at: Instant::now(),
+            started_at: None,
+            finishing_at: None,
+        });
+        Ok(())
+    }
+
+    pub(crate) fn stop(&mut self) {
+        let Some(c) = self.capture.as_mut() else {
+            return;
+        };
+        if c.started_at.is_none() {
+            self.cancel();
+        } else if c.finishing_at.is_none() {
+            c.finishing_at = Some(Instant::now());
+            if let Some(mut pipe) = c.child.stdin.take() {
+                let _ = pipe.write_all(b"\n");
+            }
+        }
+    }
+
+    pub(crate) fn cancel(&mut self) {
+        self.stop_preview();
+        if let Some(mut c) = self.capture.take() {
+            terminate(&mut c.child);
+        }
+    }
+
+    pub(crate) fn preview(&mut self, sample: &RecordedSample) -> Result<(), String> {
+        if self.capture.is_some() {
+            return Err("Finish recording before listening to the sample.".into());
+        }
+        self.stop_preview();
+        let child = Command::new("/usr/bin/afplay")
+            .arg(sample.path())
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .spawn()
+            .map_err(|e| format!("Could not play the local sample: {e}"))?;
+        self.preview = Some((child, Arc::clone(&sample.take)));
+        Ok(())
+    }
+
+    pub(crate) fn stop_preview(&mut self) {
+        if let Some((mut child, _take)) = self.preview.take() {
+            terminate(&mut child);
+        }
+    }
+
+    pub(crate) fn previewing(&self) -> bool {
+        self.preview.is_some()
+    }
+
+    pub(crate) fn poll(&mut self) -> Result<Option<Arc<RecordedSample>>, String> {
+        if let Some((child, _)) = self.preview.as_mut() {
+            match child.try_wait() {
+                Ok(None) => {}
+                Ok(Some(status)) => {
+                    self.preview = None;
+                    if !status.success() {
+                        return Err("The sample could not be played.".into());
+                    }
+                }
+                Err(e) => {
+                    self.stop_preview();
+                    return Err(format!("Could not check sample playback: {e}"));
+                }
+            }
+        }
+        let Some(c) = self.capture.as_mut() else {
+            return Ok(None);
+        };
+        if c.started_at.is_none() && c.take.directory.join("ready").is_file() {
+            c.started_at = Some(Instant::now());
+        }
+        let done = match c.child.try_wait() {
+            Ok(result) => result,
+            Err(e) => {
+                self.cancel();
+                return Err(format!("Could not check the microphone recorder: {e}"));
+            }
+        };
+        if let Some(status) = done {
+            let Some(mut c) = self.capture.take() else {
+                return Ok(None);
+            };
+            if !status.success() {
+                let mut message = String::new();
+                if let Some(pipe) = c.child.stderr.take() {
+                    let _ = pipe.take(4096).read_to_string(&mut message);
+                }
+                return Err(if message.trim().is_empty() {
+                    "Recording stopped before the sample could be saved.".into()
+                } else {
+                    message.trim().to_owned()
+                });
+            }
+            let duration = sample_duration(&c.take.audio)
+                .ok_or("The microphone did not record a usable audio sample.")?;
+            return Ok(Some(Arc::new(RecordedSample {
+                take: c.take,
+                duration,
+            })));
+        }
+        if c.finishing_at
+            .is_some_and(|at| at.elapsed() > Duration::from_secs(5))
+            || c.requested_at.elapsed() > Duration::from_secs(100)
+        {
+            self.cancel();
+            return Err("The microphone recorder timed out. Please try again.".into());
+        }
+        Ok(None)
+    }
+}
+
+impl Drop for SampleRecorder {
+    fn drop(&mut self) {
+        self.cancel();
+    }
+}
+
+fn terminate(child: &mut Child) {
+    let _ = child.kill();
+    let _ = child.wait();
+}
+
+// AVAudioRecorder may include alignment, metadata and padding chunks before PCM.
+fn sample_duration(path: &Path) -> Option<Duration> {
+    let (_, bytes) = pcm_data(path, 24_000)?;
+    Some(Duration::from_secs_f64(f64::from(bytes) / 48_000.0))
+}
+
+fn pcm_data(path: &Path, rate: u32) -> Option<(fs::File, u32)> {
+    let mut file = fs::File::open(path).ok()?;
+    let file_size = file.metadata().ok()?.len();
+    let mut header = [0; 12];
+    file.read_exact(&mut header).ok()?;
+    if &header[..4] != b"RIFF" || &header[8..] != b"WAVE" {
+        return None;
+    }
+    let mut byte_rate = 0;
+    while file.stream_position().ok()? + 8 <= file_size {
+        let mut chunk = [0; 8];
+        file.read_exact(&mut chunk).ok()?;
+        let size = u32::from_le_bytes(chunk[4..].try_into().ok()?);
+        let start = file.stream_position().ok()?;
+        if start + u64::from(size) > file_size {
+            return None;
+        }
+        match &chunk[..4] {
+            b"fmt " if size >= 16 => {
+                let mut fmt = [0; 16];
+                file.read_exact(&mut fmt).ok()?;
+                // Recording and Whisper input are both mono signed 16-bit PCM.
+                if fmt[..2] != 1u16.to_le_bytes()
+                    || fmt[2..4] != 1u16.to_le_bytes()
+                    || fmt[4..8] != rate.to_le_bytes()
+                    || fmt[12..14] != 2u16.to_le_bytes()
+                    || fmt[14..16] != 16u16.to_le_bytes()
+                {
+                    return None;
+                }
+                byte_rate = u32::from_le_bytes(fmt[8..12].try_into().ok()?);
+            }
+            b"data" if byte_rate == rate * 2 && size >= 2 && size % 2 == 0 => {
+                return Some((file, size));
+            }
+            _ => {}
+        }
+        file.seek(SeekFrom::Start(
+            start + u64::from(size) + u64::from(size % 2),
+        ))
+        .ok()?;
+    }
+    None
+}
+
+#[cfg(all(test, target_os = "macos"))]
+mod tests {
+    use super::*;
+    use std::os::unix::fs::{MetadataExt, PermissionsExt};
+
+    fn fixture() -> Vec<u8> {
+        let mut chunks = b"JUNK\x01\0\0\0Z\0fmt \x10\0\0\0".to_vec();
+        chunks.extend_from_slice(&[1, 0, 1, 0]);
+        chunks.extend_from_slice(&24_000u32.to_le_bytes());
+        chunks.extend_from_slice(&48_000u32.to_le_bytes());
+        chunks.extend_from_slice(&[2, 0, 16, 0]);
+        chunks.extend_from_slice(b"data");
+        chunks.extend_from_slice(&48_000u32.to_le_bytes());
+        chunks.resize(chunks.len() + 48_000, 0);
+        let mut wav = b"RIFF".to_vec();
+        wav.extend_from_slice(&(4 + chunks.len() as u32).to_le_bytes());
+        wav.extend_from_slice(b"WAVE");
+        wav.extend(chunks);
+        wav
+    }
+
+    fn helper(directory: &Path, body: &str) -> PathBuf {
+        let path = directory.join("fixture-recorder");
+        fs::write(&path, format!("#!/bin/sh\n{body}")).expect("write fixture");
+        fs::set_permissions(&path, fs::Permissions::from_mode(0o700)).expect("chmod fixture");
+        path
+    }
+
+    fn eventually(mut condition: impl FnMut() -> bool) {
+        let deadline = Instant::now() + Duration::from_secs(5);
+        while !condition() {
+            assert!(Instant::now() < deadline, "fixture recorder timed out");
+            std::thread::sleep(Duration::from_millis(5));
+        }
+    }
+
+    #[test]
+    fn finalization_yields_a_retainable_private_take_and_removes_it_on_last_drop() {
+        let scratch = PrivateTake::create().expect("fixture directory");
+        fs::write(scratch.directory.join("fixture.wav"), fixture()).expect("fixture WAV");
+        let executable = helper(
+            &scratch.directory,
+            r#"test "$1" = --sample || exit 1
+touch "$(dirname "$2")/ready"
+read -r stop
+cp "$(dirname "$0")/fixture.wav" "$2"
+"#,
+        );
+        let mut recorder = SampleRecorder::default();
+        recorder.start_with(&executable, false).expect("start");
+        assert_eq!(recorder.phase(), SamplePhase::Requesting);
+        assert!(recorder.start_with(&executable, false).is_err());
+        eventually(|| {
+            assert!(recorder.poll().expect("poll").is_none());
+            recorder.phase() == SamplePhase::Recording
+        });
+        recorder.stop();
+        assert_eq!(recorder.phase(), SamplePhase::Finishing);
+        let mut result = None;
+        eventually(|| {
+            result = recorder.poll().expect("finish");
+            result.is_some()
+        });
+        let sample = result.expect("completed sample");
+        let path = sample.path().to_path_buf();
+        assert_ne!(path.parent(), Some(scratch.directory.as_path()));
+        assert_eq!(
+            fs::metadata(path.parent().unwrap()).unwrap().mode() & 0o777,
+            0o700
+        );
+        assert_eq!(sample.duration(), Duration::from_secs(1));
+        let worker = Arc::clone(&sample);
+        drop(recorder);
+        drop(sample);
+        assert!(path.is_file());
+        drop(worker);
+        assert!(!path.parent().unwrap().exists());
+    }
+
+    #[test]
+    fn cancel_while_waiting_for_permission_cleans_only_this_attempt() {
+        let scratch = PrivateTake::create().expect("fixture directory");
+        let blocked = helper(&scratch.directory, "read -r signal\n");
+        let mut recorder = SampleRecorder::default();
+        recorder.start_with(&blocked, false).expect("start");
+        let directory = recorder.capture.as_ref().unwrap().take.directory.clone();
+        recorder.cancel();
+        assert_eq!(recorder.phase(), SamplePhase::Idle);
+        assert!(!directory.exists());
+        assert!(scratch.directory.is_dir());
+    }
+
+    #[test]
+    fn permission_errors_are_reported_and_incomplete_audio_is_rejected() {
+        let scratch = PrivateTake::create().expect("fixture directory");
+        let denied = helper(
+            &scratch.directory,
+            "echo 'Microphone denied.' >&2; exit 1\n",
+        );
+        let mut recorder = SampleRecorder::default();
+        recorder
+            .start_with(&denied, false)
+            .expect("launch denied fixture");
+        eventually(|| match recorder.poll() {
+            Err(e) => {
+                assert_eq!(e, "Microphone denied.");
+                true
+            }
+            Ok(None) => false,
+            Ok(Some(_)) => panic!("unexpected sample"),
+        });
+        let mut wav = fixture();
+        wav.pop();
+        fs::write(&scratch.audio, wav).expect("truncated fixture");
+        assert!(sample_duration(&scratch.audio).is_none());
+    }
+    #[test]
+    fn nonspeech_segments_are_excluded_without_stripping_spoken_words() {
+        assert_eq!(
+            clean_transcript("[BLANK_AUDIO]\n  The   tide   rises.\nThank you.").unwrap(),
+            "The tide rises. Thank you."
+        );
+        for silence in [
+            "",
+            "[BLANK_AUDIO]",
+            "(silence)",
+            "♪ ... ♪",
+            "(music)\n[applause]",
+        ] {
+            assert_eq!(clean_transcript(silence).unwrap_err(), NO_SPEECH);
+        }
+    }
+
+    #[test]
+    fn cancellation_interrupts_an_inflight_sample_process() {
+        let (tx, rx) = mpsc::channel();
+        let start = Instant::now();
+        let worker = std::thread::spawn(move || {
+            run_transcription_step(
+                Command::new("/bin/sleep").arg("5"),
+                "transcribe",
+                &rx,
+                Instant::now() + Duration::from_secs(6),
+            )
+        });
+        std::thread::sleep(Duration::from_millis(80));
+        tx.send(()).unwrap();
+        assert!(worker.join().unwrap().unwrap_err().contains("cancelled"));
+        assert!(start.elapsed() < Duration::from_secs(3));
+    }
+}
+
+#[derive(Default)]
+pub(crate) struct SampleTranscriber {
+    job: Option<TranscriptionJob>,
+}
+
+struct TranscriptionJob {
+    cancel: mpsc::Sender<()>,
+    worker: JoinHandle<Result<String, String>>,
+}
+
+const NO_SPEECH: &str = "No speech was detected. Record again or enter the words you spoke.";
+
+impl SampleTranscriber {
+    pub(crate) fn busy(&self) -> bool {
+        self.job.is_some()
+    }
+
+    #[cfg(target_os = "macos")]
+    pub(crate) fn start(
+        &mut self,
+        take: Arc<RecordedSample>,
+        language: &str,
+    ) -> Result<(), String> {
+        if self.busy() {
+            return Err("The sample is already being transcribed.".into());
+        }
+        let (whisper, model) = crate::voice::whisper_command()?;
+        let base = language.trim().split(['-', '_']).next().unwrap_or("");
+        // Whisper accepts ISO language codes or auto-detection.
+        let language =
+            if (2..=3).contains(&base.len()) && base.bytes().all(|b| b.is_ascii_alphabetic()) {
+                base.to_ascii_lowercase()
+            } else {
+                "auto".to_owned()
+            };
+        let (cancel, commands) = mpsc::channel();
+        let worker = std::thread::Builder::new()
+            .name("sample-transcription".into())
+            .spawn(move || transcribe_sample(take, &language, whisper, &model, &commands))
+            .map_err(|e| format!("Could not start local sample transcription: {e}"))?;
+        self.job = Some(TranscriptionJob { cancel, worker });
+        Ok(())
+    }
+
+    #[cfg(not(target_os = "macos"))]
+    pub(crate) fn start(
+        &mut self,
+        _take: Arc<RecordedSample>,
+        _language: &str,
+    ) -> Result<(), String> {
+        Err("Recording transcription requires the Mac app.".into())
+    }
+
+    pub(crate) fn poll(&mut self) -> Result<Option<String>, String> {
+        if !self.job.as_ref().is_some_and(|j| j.worker.is_finished()) {
+            return Ok(None);
+        }
+        let Some(job) = self.job.take() else {
+            return Ok(None);
+        };
+        job.worker
+            .join()
+            .map_err(|_| "Local sample transcription was interrupted.".to_owned())?
+            .map(Some)
+    }
+
+    pub(crate) fn cancel(&mut self) {
+        if let Some(job) = self.job.take() {
+            let _ = job.cancel.send(());
+            // Wake the worker immediately so its subprocess and private files
+            // are gone even when the app closes directly after Cancel.
+            let _ = job.worker.join();
+        }
+    }
+}
+
+impl Drop for SampleTranscriber {
+    fn drop(&mut self) {
+        self.cancel();
+    }
+}
+
+#[cfg(target_os = "macos")]
+fn transcribe_sample(
+    take: Arc<RecordedSample>,
+    language: &str,
+    mut whisper: Command,
+    model: &Path,
+    cancel: &mpsc::Receiver<()>,
+) -> Result<String, String> {
+    // A recorder may finalize just after its maximum duration on a busy device.
+    if take.duration() > Duration::from_secs(MAX_SAMPLE_SECONDS + 1) {
+        return Err("This recording exceeds the sample duration limit.".into());
+    }
+    let work = PrivateTake::create()?;
+    let deadline = Instant::now() + Duration::from_secs(120);
+    let mut convert = Command::new("/usr/bin/afconvert");
+    convert
+        .args(["-f", "WAVE", "-d", "LEI16@16000", "-c", "1"])
+        .arg(take.path())
+        .arg(&work.audio);
+    run_transcription_step(&mut convert, "prepare the recording", cancel, deadline)?;
+    if !contains_audio(&work.audio)? {
+        return Err(NO_SPEECH.into());
+    }
+    let output = work.directory.join("words");
+    whisper
+        .arg("-m")
+        .arg(model)
+        .arg("-f")
+        .arg(&work.audio)
+        .args([
+            "-l", language, "-nt", "-np", "-sns", "-t", "2", "-otxt", "-of",
+        ])
+        .arg(&output);
+    run_transcription_step(&mut whisper, "transcribe the recording", cancel, deadline)?;
+    let mut text = String::new();
+    fs::File::open(output.with_extension("txt"))
+        .and_then(|file| file.take(16_385).read_to_string(&mut text))
+        .map_err(|_| "Whisper did not return a readable transcript.".to_owned())?;
+    if text.len() > 16_384 {
+        return Err("The transcript exceeds the sample text limit.".into());
+    }
+    clean_transcript(&text)
+}
+
+#[cfg(target_os = "macos")]
+fn run_transcription_step(
+    command: &mut Command,
+    action: &str,
+    cancel: &mpsc::Receiver<()>,
+    deadline: Instant,
+) -> Result<(), String> {
+    if !matches!(cancel.try_recv(), Err(mpsc::TryRecvError::Empty)) {
+        return Err("Sample transcription cancelled.".into());
+    }
+    let mut child = command
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn()
+        .map_err(|e| format!("Could not {action}: {e}"))?;
+    loop {
+        match child.try_wait() {
+            Ok(Some(status)) if status.success() => return Ok(()),
+            Ok(Some(status)) => return Err(format!("Could not {action} ({status}).")),
+            Err(error) => {
+                terminate(&mut child);
+                return Err(format!("Could not {action}: {error}"));
+            }
+            Ok(None) => {}
+        }
+        if Instant::now() >= deadline {
+            terminate(&mut child);
+            return Err(
+                "Local sample transcription timed out. Try again or enter the words spoken.".into(),
+            );
+        }
+        if !matches!(
+            cancel.recv_timeout(Duration::from_millis(25)),
+            Err(mpsc::RecvTimeoutError::Timeout)
+        ) {
+            terminate(&mut child);
+            return Err("Sample transcription cancelled.".into());
+        }
+    }
+}
+
+#[cfg(target_os = "macos")]
+fn contains_audio(path: &Path) -> Result<bool, String> {
+    let (file, bytes) =
+        pcm_data(path, 16_000).ok_or("Could not read the prepared 16 kHz sample.")?;
+    if u64::from(bytes) > (MAX_SAMPLE_SECONDS + 1) * 32_000 {
+        return Err("The prepared sample exceeds the recording limit.".into());
+    }
+    let mut pcm = Vec::with_capacity(bytes as usize);
+    file.take(u64::from(bytes))
+        .read_to_end(&mut pcm)
+        .map_err(|e| e.to_string())?;
+    // Skip digital silence and DC offset before Whisper can hallucinate text.
+    // Three 20 ms windows with modest variation preserve very soft speech.
+    let active = pcm
+        .chunks(640)
+        .filter(|window| {
+            let mut min = i16::MAX;
+            let mut max = i16::MIN;
+            for pair in window.chunks_exact(2) {
+                let sample = i16::from_le_bytes([pair[0], pair[1]]);
+                min = min.min(sample);
+                max = max.max(sample);
+            }
+            i32::from(max) - i32::from(min) >= 48
+        })
+        .take(3)
+        .count();
+    Ok(active >= 3)
+}
+
+#[cfg(target_os = "macos")]
+fn clean_transcript(raw: &str) -> Result<String, String> {
+    let spoken = raw
+        .lines()
+        .map(str::trim)
+        .filter(|s| !(s.starts_with('[') && s.ends_with(']')))
+        .filter(|s| {
+            !matches!(
+                s.to_ascii_lowercase().as_str(),
+                "(silence)" | "(music)" | "(applause)" | "(no speech)"
+            )
+        })
+        .flat_map(str::split_whitespace)
+        .collect::<Vec<_>>()
+        .join(" ");
+    if spoken.chars().any(char::is_alphanumeric) {
+        Ok(spoken)
+    } else {
+        Err(NO_SPEECH.into())
+    }
+}

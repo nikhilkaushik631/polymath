@@ -1,5 +1,5 @@
 {
   "schema": 1,
-  "bundle": "upstream/mac-reader-reading-1.1.7",
-  "manifest_sha256": "5a94b104dcd38745b50bbb294e259d707b40a1cd28e9938e9169c065c10f77f1"
+  "bundle": "upstream/mac-voice-pauses-1.1.8",
+  "manifest_sha256": "dd8bb60367b8e8d99d3c6d4a8eec21508e466ed07dee72581280c439874341ae"
 }
