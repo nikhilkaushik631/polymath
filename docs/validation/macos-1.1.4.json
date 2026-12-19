@@ -1,0 +1,70 @@
+{
+  "status": "installed-and-dmg-verified",
+  "version": "1.1.4",
+  "build": 94,
+  "platform": "macOS arm64 egui",
+  "date": "2026-12-19",
+  "source": {
+    "path": "upstream/mac-voice-controls-1.1.4/manifest.json",
+    "sha256": "50811120feb1435a041d4985a00778c6d28d34152b8921e2a01f3ad57d40d3e5"
+  },
+  "installedExecutableSha256": "e05ceaeb438a76a77e565ddae455052b3df82b78702ff90e91583070998bd63d",
+  "installerSha256": "c112cb43883d92239dc3367b8f27d98cf716c22de1c003e46f99c77a880b71a9",
+  "installerBytes": 911230528,
+  "bundleInventorySha256": "b74aba7529fb8637e287c0f3a60331b8578af44ce0f9646c1e19d3334126baac",
+  "checks": {
+    "optimizedBuildAndSigning": "passed",
+    "verificationScope": "Focused on the Reader narration and playback controls.",
+    "verifiedSourceInventories": 12,
+    "mountedInstallerAndInstalledBundleMatch": true,
+    "matchedBundleEntries": 2751,
+    "strictDeepCodeSignatureVerified": true,
+    "readerNarration": {
+      "packagedHUD": {
+        "measured_waveform": {
+          "silence_max_pt": 1.0,
+          "ordinary_max_pt": 38.0,
+          "louder_max_pt": 54.0,
+          "returned_max_pt": 1.0,
+          "mirrored_bars": 63
+        },
+        "pause_resume_events": true,
+        "move_persists": true,
+        "stop_event": true,
+        "panel_hidden_after_stop": true,
+        "focus_preserved": true,
+        "stop_route": "owned-PID AXPress",
+        "global_shortcuts_registered": false
+      },
+      "packagedRaphael": {
+        "prefetchedDuringFirstPassage": true,
+        "heldPassageWhilePaused": true,
+        "resumedThroughSecondPassage": true,
+        "stoppedWhilePausedAndReapedRuntime": true
+      },
+      "realPCM": {
+        "successorSchedulingMarginSeconds": [
+          2.05,
+          2.354
+        ],
+        "priorBuffersAtBothBoundaries": 19,
+        "intermediateUnderruns": 0
+      }
+    }
+  },
+  "delivery": {
+    "installedVersion": "1.1.4 (94)",
+    "runningSessionsPreserved": [
+      "1.1.3 (93)"
+    ],
+    "needsRelaunchForExistingWindow": true
+  },
+  "buildMeasurements": {
+    "canonicalCargoSeconds": 173.0,
+    "packagingOnlySeconds": 89.697,
+    "minimumObservedFreeBytes": 12264820736
+  },
+  "limits": [
+    "The bundled notice inventory retains the previously known missing full license text for simd_helpers 0.1.0."
+  ]
+}

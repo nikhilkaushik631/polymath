@@ -75,7 +75,12 @@ def excluded(name):
     if name in PUBLIC_SIGNING_FIXTURES:
         return False  # scan/apply_index separately enforce exact public bytes and mode.
     p = PurePosixPath(name)
-    return (bool(set(p.parts) & OMIT_DIRS) or p.name in OMIT_NAMES or p.name.startswith('.env')
+    generated_android = (
+        'android/app/build', 'android/app/src/main/jniLibs',
+        'android/app/src/main/assets/licenses', 'android/app/src/main/assets/raphael',
+    )
+    return (any(name == root or name.startswith(root + '/') for root in generated_android)
+            or bool(set(p.parts) & OMIT_DIRS) or p.name in OMIT_NAMES or p.name.startswith('.env')
             or p.suffix.lower() in MODEL_SUFFIXES or p.suffix.lower() in {'.dmg', '.apk', '.aab', '.ipa', '.exe', '.dll', '.dylib', '.so', '.o', '.a'}
             or p.suffix.lower() in {'.class', '.jar', '.dex', '.aar', '.wasm', '.p12', '.pfx', '.jks', '.keystore'}
             or ('models' in p.parts and p.suffix.lower() in {'.bin', '.weights', '.model', '.tflite'})
