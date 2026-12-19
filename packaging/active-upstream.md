@@ -148,3 +148,27 @@ The native Android Transfer helper also has a separately prepared libmtp cache
 and system libusb dependency; a fresh source reconstruction does not contain its
 built artifacts. No release or installed-version claim follows from source
 reconstruction or receipt generation.
+
+## Replacing a Mac installation
+
+Before copying a verified candidate over `/Applications/Polymath.app`, run this from the delivery checkout:
+
+```sh
+python3 packaging/check-mac-upgrade.py
+```
+
+The default check is read-only. For a verified installation, use `python3 packaging/check-mac-upgrade.py --retire-standby`. This retires a single, detached, same-user legacy clipboard helper after checking its signed executable and identity twice. An attached helper, dictation process or open legacy main defers installation.
+
+The check looks for processes using the executable files in an older app whose shortcuts helper lives directly under `Contents/MacOS`. It also checks rollback bundles left by the local delivery workflow. Exit 75 defers replacement until the user saves and chooses **Command+Q**, or **Quit Polymath** in the menu bar. Closing the old window with the red button parks its helper. Other nonzero exits mean the check could not complete.
+
+Run the check again immediately before the swap. Keep the verified candidate available and the installed app in place while waiting. After replacement, repeat the check before reporting success. The nested helper introduced in build 93 has its own Launch Services identity and can follow the normal session-preserving update path. For a manual DMG upgrade from an older build, quit Polymath fully before dragging in the replacement.
+
+Run `python3 packaging/test-mac-upgrade.py` on macOS to exercise legacy, rollback and nested helper cases with disposable native processes.
+
+To verify Finder, the menu bar, and the Dock against a signed build, run the following in an interactive macOS session with recent apps visible in the Dock:
+
+```sh
+POLYMATH_TEST_APP=/Applications/Polymath.app python3 tests/release_reopen_smoke.py --dock
+```
+
+The check uses a disposable app copy with its own identity. It presses that copy’s Dock tile, checks that repeated opens keep one foreground window, and quits the fixture from its menu.
