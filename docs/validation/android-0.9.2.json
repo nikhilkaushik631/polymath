@@ -1,0 +1,109 @@
+{
+  "version": "0.9.2-android-dev",
+  "versionCode": 70,
+  "date": "2026-12-20",
+  "status": "package-verified-and-delivered",
+  "sha256": "e71388a22eeb5262a9fa3d709e8270f9833f1dcb9c0ea6a6e40eb5b1ac9e5542",
+  "bytes": 544290284,
+  "desktop": "~/Desktop/Polymath.apk",
+  "source": {
+    "manifest": "upstream/android-reader-voice-0.9.2/manifest.json",
+    "sha256": "9619be22dd04211f454d6701fa9c0163a9c25eed0bb6aad34cb12140c7e3a2c4",
+    "verifiedRepositories": 12
+  },
+  "packageChecks": {
+    "receipt": "android-0.9.2-package.json",
+    "minimumApi": 26,
+    "targetApi": 35,
+    "abis": [
+      "arm64-v8a"
+    ],
+    "sameDeveloperCertificateAsCode69": true,
+    "debuggable": true,
+    "signingScheme": "v2"
+  },
+  "hostChecks": {
+    "mediaStreaming": {
+      "fixtureSizeMiB": 513,
+      "testedContainers": [
+        "WAV",
+        "MP4",
+        "MOV"
+      ],
+      "jvmHeapMiB": 18,
+      "nonMediaLimitAndLowDiskHandling": true
+    },
+    "readerTransport": {
+      "rustTransportChecks": 4,
+      "rustWorkerChecks": 3,
+      "javaPausedHeadHeldSeconds": 11,
+      "twoPhrasesUsedOneAudioTrack": true,
+      "stopWhilePausedUnderMilliseconds": 800
+    },
+    "voice": {
+      "assetTotalBytes": 116999659,
+      "sourceCheckpoint": "Raphael Texture-tuned A",
+      "rate": 0.79,
+      "realModelSampleSecondsOnMac": 2.68,
+      "sameSampleBeforeAfterRmsDbfs": [
+        -34.65,
+        -16.59
+      ],
+      "clippingCurveValuesVerified": 65536,
+      "modelFramesAfterEndOfSpeech": 1,
+      "tailFadeMilliseconds": 5
+    }
+  },
+  "build": {
+    "localMac": true,
+    "target": "aarch64-linux-android",
+    "nativeLibraryBeforeAndroidStripSha256": "cd8c01408e40e242689117fb9f5fd9798b0cc4fc0971192956b9ad7931169706",
+    "finalWarmResumeSeconds": 1306.951,
+    "gradleSeconds": 35,
+    "minimumObservedFreeBytes": 7390519296
+  },
+  "verificationLimits": [
+    "Physical phone voice likeness, perceived speed and real-device lifecycle remain untested."
+  ],
+  "emulatorStatus": "passed",
+  "emulatorChecks": {
+    "androidApi": 35,
+    "systemImage": "AOSP ARM64 revision 2",
+    "emulatorVersion": "37.3.10",
+    "offlinePlayback": true,
+    "installedDesktopArtifactSha256": "e71388a22eeb5262a9fa3d709e8270f9833f1dcb9c0ea6a6e40eb5b1ac9e5542",
+    "voiceModelWithOldSameSizeHashReplaced": true,
+    "nativePcmSampleCount": 4800,
+    "nativePcmPeakInt16": 2773,
+    "nativePcmRmsInt16": 448.3,
+    "observedCues": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "pausedAtLeastSeconds": 23,
+    "playerMovedByDrag": true,
+    "resumedFromCueToNext": [
+      1,
+      2
+    ],
+    "stopCancelledActivePlayback": true,
+    "matchedLaughPcmOnsetSamples": 3720,
+    "matchedLaughPcmMaxDifferenceInt16": 1,
+    "matchedLaughPcmCorrelation": 0.999999996,
+    "receipt": "android-emulator-0.9.2.json",
+    "pauseMeasuredSeconds": 23.2
+  },
+  "cleanup": {
+    "gradleAndPackagedLibraryIntermediateBytesRecovered": 3112284160,
+    "temporaryAndroidCargoTargetAndDuplicateApkBytesRecovered": 5940318208,
+    "freeBytesAfter": 17221378048,
+    "sharedMacReaderCachePreserved": true,
+    "physicalPhoneTestPending": true,
+    "supersededPerBuildScriptsPatchesRemoved": 38,
+    "temporarySourceBackupDirsRemoved": 7
+  }
+}

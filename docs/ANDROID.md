@@ -1,14 +1,10 @@
 # Polymath for Android
 
-**Delivered development APK:** `0.9.1-android-dev`, code `69`, egui 0.37,
-Android API 26 minimum and API 35 target. The ARM64 APK is package-verified and
-copied to `~/Desktop/Polymath.apk`, retaining the existing development signing
-certificate. Focused tests ran on an actual API 35 ARM64 emulator; physical-phone
-voice likeness, speed and full device acceptance remain pending.
+**Delivered development APK** `0.9.2-android-dev`, code `70`, ARM64, Android API 26 minimum and API 35 target. The copy at `~/Desktop/Polymath.apk` matches the verified APK and retains the signing certificate of version 0.9.1. [Package and validation receipt](validation/android-0.9.2.json).
 
-The APK build and package checks passed, along with 27 focused host tests and
-focused final-APK emulator QA. The Desktop copy matches the verified APK. The verified
-Mac installer remains 0.9.0/build68; the installed Mac app remains 0.8.6/build64.
+Open a PDF page with text or an EPUB chapter and start Read aloud. Drag the grip to move the floating player, choose **Pause** to hold playback, and **Resume** to continue at the same position. **Stop** ends narration. The local Texture-tuned A Raphael voice uses a soft limiter, one post-sentence model frame and a five-millisecond release. The next passage is prepared ahead of playback. For large audio and video, the picker streams a working copy to private storage while checking available space.
+
+The delivered APK passed offline playback on an ARM64 Android 15 emulator. Its Reader played six cues, held a pause for over 23 seconds, resumed at the next cue, and stopped from the movable player. A cached 0.9.1 voice model upgraded on first use even though the new checkpoint is the same size. Physical-phone sound and speed still need a device check. [Emulator results](validation/android-emulator-0.9.2.json).
 
 The Android app uses egui and the same local document engines as the desktop app.
 It has its own phone navigation and Android document picker. It is separate from
@@ -16,7 +12,7 @@ the desktop **Android files** USB workspace and from the GPUI app. The APK exclu
 the desktop USB/MTP transfer worker at compile time; a restored desktop transfer
 workspace redirects to Home. Use Android’s native picker to import and export.
 
-## Reader follow-up — 0.9.1 / code 69 delivered
+## Earlier Reader release (0.9.1, code 69)
 
 - Open Reader files use compact file controls and bottom navigation; the extra
   app header and duplicate PDF quick-action row no longer consume page space.
@@ -33,7 +29,7 @@ workspace redirects to Home. Use Android’s native picker to import and export.
   fullscreen-preference prompt, including PDFs requesting fullscreen.
 
 APK assembly, signature, ZIP/ELF 16 KiB alignment and voice-asset checks passed
-with the existing development signing certificate. The APK is **482,439,417
+with the existing development signing certificate. The 0.9.1 APK was **482,439,417
 bytes**, SHA-256 `543a4c6efa922e2072f3099cd7c281b5306525d1ca4cc0ca3b29cf23c094d38c`.
 All 27 focused host tests passed. Final emulator QA covered eight fixture files,
 direct PDF opening from Files/the Android picker, and controls/scrolling at
@@ -144,7 +140,7 @@ the API 35 emulator. Physical-device acceptance remains pending.
 
 Android's system picker imports a working copy into the app's private Documents
 folder. The source stays unchanged. Imports are limited to 64 files per selection
-and 512 MB per file. No broad storage permission or network permission is used.
+and 512 MiB per non-media file. Audio and video use available storage instead of a fixed import size cap. No broad storage permission or network permission is used.
 
 Writer, Sheets, Slides and Whiteboard save dirty working copies periodically;
 the activity also requests a save when backgrounded. That request flushes Reader's
@@ -160,12 +156,11 @@ formats are not implemented in this Android host.
 
 ## Raphael read aloud: implementation and phone check
 
-The delivered **0.9.1/code69 APK includes Raphael and passed package verification**.
+Raphael is bundled with the signed **0.9.2/code70 APK**.
 Phone audio, speed, likeness and lifecycle acceptance still require the owner’s test.
 
-The new source uses **Raphael (Pocket Fast)** locally: the existing English 18M
-Pocket checkpoint, tokenizer and Raphael reference, not the Qwen or Lux cloned
-voices. The bundled files total 116,999,659 bytes. First use verifies their
+Raphael runs locally using the English 18M Texture-tuned A Pocket checkpoint,
+tokenizer and existing Raphael voice reference. The bundled files total 116,999,659 bytes. First use verifies their
 SHA-256 checksums and extracts approximately **112 MiB** into private app storage;
 preparation needs additional temporary free space. Later sessions reuse the
 verified files. No model download, voice server, microphone permission or network
@@ -176,7 +171,7 @@ opened text passage, with a maximum of **50,000 Unicode characters per request**
 PDF narration requires extractable text; scanned pages need OCR, whose models are
 not bundled. Audio streams through a bounded private PCM queue, automatically
 cleaned up, rather than saving a growing recording. Android AudioTrack applies
-**0.85× speed with pitch preserved**. Stop, leaving the foreground and audio-focus
+**0.79× speed with pitch preserved**. Stop, leaving the foreground and audio-focus
 loss cancel playback. Device speed, voice likeness and these lifecycle behaviors
 remain unverified until the phone check below.
 
@@ -267,7 +262,15 @@ state is not restored. Keep all future AVD data under `.toolchains`.
 
 `tests/android_portrait_smoke.py` installs the exact candidate on an explicitly
 named ARM64 emulator and seeds original PDF, EPUB, text, office, image and video
-fixtures. It captures evidence at 320/360/390/412-point portrait widths; captures
+fixtures. Pass the Gradle manifest from the source tree used to build the APK. For the local 0.9.2 checkout, run this command with the emulator serial from `adb devices`.
+
+```sh
+python3 tests/android_portrait_smoke.py --serial emulator-5554 \
+  --version-manifest artifacts/full-upstream/polymath/android/app/build.gradle \
+  prepare --apk "$HOME/Desktop/Polymath.apk"
+```
+
+The helper captures evidence at 320/360/390/412-point portrait widths; captures
 alone are not feature passes. Select the app's Light/Dark theme in Polymath
 Settings: the helper's `view --theme` option changes Android system chrome only.
 Keep emulator codec/audio checks separate from physical-phone speed and likeness.

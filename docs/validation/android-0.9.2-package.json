@@ -1,0 +1,99 @@
+{
+  "recorded_utc": "2026-12-19T19:26:25.725198+00:00",
+  "status": "passed",
+  "bytes": 544290284,
+  "sha256": "e71388a22eeb5262a9fa3d709e8270f9833f1dcb9c0ea6a6e40eb5b1ac9e5542",
+  "desktop_copy_matches": true,
+  "package": "app.polymath",
+  "version_code": 70,
+  "version_name": "0.9.2-android-dev",
+  "minimum_sdk": 26,
+  "target_sdk": 35,
+  "compile_sdk": 35,
+  "debuggable": true,
+  "abis": [
+    "arm64-v8a"
+  ],
+  "launchable_activity": "app.polymath.PolymathActivity",
+  "permissions": [
+    "app.polymath.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+  ],
+  "signing": {
+    "verified_scheme": "v2",
+    "signers": 1,
+    "certificate_sha256": "972edb1226a8edd72e38c97e8aba0a9b545603d9a677b7c4a9c82925c3db5245",
+    "matches_code69_receipt": "android-0.9.1.json"
+  },
+  "zip_crc": "all entries verified",
+  "zipalign": "Android Build Tools 35.0.0: zipalign -c -P 16 4",
+  "native_libraries": [
+    {
+      "name": "lib/arm64-v8a/libc++_shared.so",
+      "bytes": 1253544,
+      "sha256": "cd61762848882a16c8244c964a6f396c0caa0b440588a210ce9cc4ab0e6d9f0c",
+      "zip_data_offset": 6160384,
+      "elf_machine": "AArch64",
+      "load_alignments": [
+        16384,
+        16384,
+        16384,
+        16384
+      ],
+      "needed_packaged": [],
+      "needed_android_api26": [
+        "libc.so",
+        "libm.so",
+        "libdl.so"
+      ]
+    },
+    {
+      "name": "lib/arm64-v8a/libpolymath_android.so",
+      "bytes": 442524448,
+      "sha256": "4272af25176a0a9e125d7c895fa6bd98e587090e25052c1fa3e06a6430d73699",
+      "zip_data_offset": 7421952,
+      "elf_machine": "AArch64",
+      "load_alignments": [
+        16384,
+        16384,
+        16384,
+        16384
+      ],
+      "needed_packaged": [
+        "libc++_shared.so"
+      ],
+      "needed_android_api26": [
+        "libdl.so",
+        "liblog.so",
+        "libandroid.so",
+        "libaaudio.so",
+        "libm.so",
+        "libc.so"
+      ]
+    }
+  ],
+  "voice_assets": [
+    {
+      "name": "model.safetensors",
+      "size": 111728528,
+      "sha256": "bf04781d1efeb88a7769345a221be489f9af893fcc291e23ef7b4a1e62314ffe"
+    },
+    {
+      "name": "tokenizer.model",
+      "size": 59339,
+      "sha256": "d461765ae179566678c93091c5fa6f2984c31bbe990bf1aa62d92c64d91bc3f6"
+    },
+    {
+      "name": "voice.safetensors",
+      "size": 5211792,
+      "sha256": "5d1351a8f3ec316ce821605757eec225afbf890c6bc6600234517de45e72a8a5"
+    }
+  ],
+  "zip_entries": 746,
+  "raphael_settings": {
+    "name": "Raphael",
+    "sampleRate": 24000,
+    "playbackRate": 0.79,
+    "pitch": 1.0
+  },
+  "verification_scope": "Static APK, signature, dependencies and assets. Device behavior is verified separately."
+}

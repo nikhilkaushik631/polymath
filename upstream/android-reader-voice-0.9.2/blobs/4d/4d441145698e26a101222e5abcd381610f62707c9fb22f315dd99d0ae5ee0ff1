@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "status": "candidate-helper-build-and-protocol-validation-passed-not-delivered",
+  "candidateVersion": "1.0.3/build83",
+  "evidenceBase": "staged workspace; artifact payload paths relative to staged host",
+  "receipt": {
+    "path": "_review/build-final-android-helper-1.json",
+    "sha256": "4820e53c107669dbc37c73c5d3f69e56dcab356846710c3fa89b1c31dc7503c5"
+  },
+  "command": [
+    "bash",
+    "packaging/android-helper.sh"
+  ],
+  "seconds": 13.63,
+  "sourceArchiveSha256": "74a2b6e8cb4a0304e95b995496ea3ac644c29371649b892b856e22f12a0bdeed",
+  "buildScriptSha256": "9c209f22031dd6888eef64f4514e06cb4ac46052ef459f73a657fed978d0f341",
+  "workerSourceSha256": "1bcf07a71c99b9b6bb79709fc4cd0cd539a4a2422e9821989f79ed4220f8a62e",
+  "payloads": [
+    {
+      "path": "artifacts/android-build/PolymathAndroid",
+      "bytes": 52176,
+      "sha256": "367b7fa032141bd99803ad9a286d50c3c0eab008db2e8754d702803165be8074"
+    },
+    {
+      "path": "artifacts/android-build/AndroidLibraries/libmtp.9.dylib",
+      "bytes": 464432,
+      "sha256": "a6b4dbafa5fbe5a98e080499a8cb7657d6a5b5832db0ecb720e077669bbbfa76"
+    },
+    {
+      "path": "artifacts/android-build/AndroidLibraries/libusb-1.0.0.dylib",
+      "bytes": 160448,
+      "sha256": "1b6af766822502d246d0639928cbf7ba58544d191cfc41c9b44241bc06a97e3e"
+    }
+  ],
+  "validated": [
+    "Fresh helper build completed successfully.",
+    "All three payload signatures verified; helper and dylib dependencies use recorded relative linkage.",
+    "Missing-operation request returned exit 1 and the expected protocol error before USB discovery."
+  ],
+  "missingOperation": {
+    "exitCode": 1,
+    "output": {
+      "kind": "error",
+      "message": "Missing Android operation."
+    }
+  },
+  "limits": [
+    "No USB device operation, phone connection or file transfer was attempted.",
+    "Ad-hoc development signatures do not establish final bundle signing, packaging, installation or phone compatibility.",
+    "Artifact hashes identify this build only; later rebuilt or signed payloads need their own verification."
+  ]
+}

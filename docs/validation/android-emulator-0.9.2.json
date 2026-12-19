@@ -1,0 +1,60 @@
+{
+  "platform": "Android",
+  "versionName": "0.9.2-android-dev",
+  "versionCode": 70,
+  "testedAt": "2026-12-20T01:02+05:30",
+  "artifact": "Desktop/Polymath.apk",
+  "sha256": "e71388a22eeb5262a9fa3d709e8270f9833f1dcb9c0ea6a6e40eb5b1ac9e5542",
+  "target": {
+    "emulator": "Android Emulator 37.3.10",
+    "systemImage": "AOSP API 35 arm64-v8a revision 2",
+    "viewport": "390 dp portrait",
+    "network": "Guest Wi-Fi and mobile data disabled before app launch.",
+    "physicalPhone": false
+  },
+  "checks": {
+    "signedInstall": "Passed APK installation and Android package version lookup.",
+    "oldModelReplacement": {
+      "oldSha256": "0232b521bda3a94068855bc0d8d8b5c93f9058fbdfb2778678f08dda1009ce76",
+      "newPrivateSha256": "bf04781d1efeb88a7769345a221be489f9af893fcc291e23ef7b4a1e62314ffe",
+      "equalSizeBytes": 111728528,
+      "method": "Seeded prior checkpoint before first narration. Device-side SHA-256 verified before and after."
+    },
+    "playback": {
+      "realPcmSamplesMeasured": 4800,
+      "observedPeakI16": 2773,
+      "observedRmsI16": 448.3,
+      "sampleRateHz": 24000,
+      "measureLocation": "Generated PCM queue, before AudioTrack playback gain.",
+      "successiveCueIds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "pauseHeldSeconds": 23.2,
+      "resume": "Two independent runs advanced from cue 1 to 2 after resuming.",
+      "stop": "Stopped active narration at cue 2 using the on-screen control.",
+      "move": "Grip tapped from bottom to top; dragged from top to middle while paused.",
+      "visibleHighlight": "Advanced with spoken PDF passages and stayed on the selected cue while paused."
+    },
+    "speechNormalization": {
+      "method": "Compared first-cue raw PCM onset from separately fresh app processes reading synthetic PDFs.",
+      "overlapSamples": 3720,
+      "pearsonR": 0.9999999960969439,
+      "maxAbsoluteDifferenceI16": 1
+    }
+  },
+  "cleanup": {
+    "emulatorClosed": true,
+    "privateDataSdkDownloadsAvdScreenshotsRemoved": true,
+    "temporaryFolderDiskBytesBeforeDeletion": 4575997952,
+    "freeBytesAfterCleanup": 11286126592
+  },
+  "limitations": [
+    "Headless verification measures local model output and Android playback-head progress. Physical speaker sound and subjective likeness require a phone.",
+    "Audio comparison applies to the captured onset of the interjection."
+  ]
+}

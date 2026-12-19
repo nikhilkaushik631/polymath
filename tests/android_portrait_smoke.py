@@ -32,8 +32,15 @@ from mobile_shell_native import fixture_pdf, fixture_png
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = "app.polymath"
-VERSION_CODE = "69"
-VERSION = "0.9.1"
+
+
+def expected_version(manifest):
+    gradle = manifest.read_text()
+    code = re.search(r"^\s*versionCode\s+(\d+)\s*$", gradle, re.MULTILINE)
+    name = re.search(r"""^\s*versionName\s+['"]([^'"]+)['"]\s*$""", gradle, re.MULTILINE)
+    if not code or not name:
+        raise RuntimeError(f"Cannot identify the expected version in {manifest}")
+    return code[1], name[1]
 
 
 def command(args, *, timeout=30, data=None, check=True):
@@ -58,7 +65,22 @@ def fixtures(directory, ffmpeg=None):
         pdf.drawString(24, 290, "Swipe to reach the next numbered page.")
         pdf.showPage()
     pdf.save()
+    fullscreen = canvas.Canvas(str(directory / "Fullscreen.pdf"), pagesize=(300, 400))
+    fullscreen.showFullScreen0()
+    fullscreen.drawString(24, 320, "Open directly on the reading page.")
+    fullscreen.showPage()
+    fullscreen.save()
+    blank = canvas.Canvas(str(directory / "Blank.pdf"), pagesize=(300, 400))
+    blank.showPage()
+    blank.save()
+    with zipfile.ZipFile(directory / "Reading archive.zip", "w", zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr("notes/first.txt", b"First archive item.\n")
+        archive.writestr("notes/second.txt", b"Second archive item.\n")
     fixture_png(directory / "Image.png")
+    scanned = canvas.Canvas(str(directory / "Scanned.pdf"), pagesize=(300, 400))
+    scanned.drawImage(str(directory / "Image.png"), 24, 100, width=240, height=160)
+    scanned.showPage()
+    scanned.save()
     # Four distinct corners make incorrect cropping/default fit visible.
     def png_chunk(kind, data):
         return (struct.pack(">I", len(data)) + kind + data
@@ -123,7 +145,8 @@ def fixtures(directory, ffmpeg=None):
 
 
 class Emulator:
-    def __init__(self, adb, serial):
+    def __init__(self, adb, serial, *, version_code, version_name):
+        self.version_code, self.version_name = version_code, version_name
         if not re.fullmatch(r"emulator-\d+", serial):
             raise ValueError("Use an explicit emulator-NNNN serial; physical devices are refused")
         self.adb, self.serial = adb, serial
@@ -147,8 +170,8 @@ class Emulator:
         text = self.shell("dumpsys", "package", PACKAGE).decode(errors="replace")
         code = re.search(r"\bversionCode=(\d+)", text)
         name = re.search(r"\bversionName=([^\s]+)", text)
-        if not code or not name or code[1] != VERSION_CODE or not (name[1] == VERSION or name[1].startswith(VERSION + "-")):
-            raise RuntimeError(f"Expected {PACKAGE} {VERSION}/code {VERSION_CODE}; found "
+        if not code or not name or code[1] != self.version_code or name[1] != self.version_name:
+            raise RuntimeError(f"Expected {PACKAGE} {self.version_name}/code {self.version_code}; found "
                                + (f"{name[1]}/{code[1]}" if code and name else "no installed package"))
         return {"versionCode": code[1], "versionName": name[1]}
 
@@ -206,6 +229,8 @@ class Emulator:
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--serial", required=True)
+    parser.add_argument("--version-manifest", type=Path, default=ROOT / "android/app/build.gradle",
+                        help="build.gradle of the exact Android source checkout used for this candidate")
     parser.add_argument("--adb", type=Path, default=ROOT / ".toolchains/android-sdk/platform-tools/adb")
     parser.add_argument("--output", type=Path, default=ROOT / "artifacts/android-emulator")
     parser.add_argument("--ocr-helper", type=Path, help="Existing native_ui_helper executable; never built automatically")
@@ -225,7 +250,8 @@ def main():
     args = parser.parse_args()
     if args.action == "capture" and not re.fullmatch(r"[a-zA-Z0-9_-]{1,80}", args.label):
         parser.error("Use a short alphanumeric capture label")
-    emulator = Emulator(args.adb.resolve(strict=True), args.serial)
+    version_code, version_name = expected_version(args.version_manifest)
+    emulator = Emulator(args.adb.resolve(strict=True), args.serial, version_code=version_code, version_name=version_name)
     stamp = time.strftime("%Y%m%dT%H%M%S") + f"-{time.time_ns() % 1000000:06d}"
     directory = args.output.resolve() / (args.action + "-" + stamp)
     directory.mkdir(parents=True, exist_ok=False)
@@ -235,8 +261,8 @@ def main():
             apk = args.apk.resolve(strict=True)
             badging = command([args.aapt, "dump", "badging", apk]).stdout.decode()
             package = re.search(r"^package: name='([^']+)' versionCode='([^']+)' versionName='([^']+)'", badging)
-            if not package or package[1] != PACKAGE or package[2] != VERSION_CODE or not (package[3] == VERSION or package[3].startswith(VERSION + "-")):
-                raise RuntimeError(f"Supplied APK is not the expected {VERSION}/code{VERSION_CODE} candidate")
+            if not package or package[1] != PACKAGE or package[2] != version_code or package[3] != version_name:
+                raise RuntimeError(f"Supplied APK is not the expected {version_name}/code{version_code} candidate")
             if not args.ffmpeg:
                 raise RuntimeError("Existing ffmpeg is required for the small synthetic video fixture")
             with apk.open("rb") as stream:

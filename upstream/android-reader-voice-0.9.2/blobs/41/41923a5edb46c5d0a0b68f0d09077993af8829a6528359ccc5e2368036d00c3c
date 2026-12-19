@@ -1,0 +1,86 @@
+import Foundation
+
+// Inspect 10 ms at a time at the model's 24 kHz mono PCM16 output rate.
+// Hold quiet samples briefly so EOF can distinguish padding from a pause
+// inside a sentence. Interior pauses are released with their original audio.
+struct PassageEdges {
+    private static let windowBytes = 240 * 2
+    private var partial = Data()
+    private var quiet = Data()
+    private var heardSpeech = false
+
+    mutating func append(_ input: Data, ending: Bool, to output: inout Data) {
+        partial.append(input)
+        while partial.count >= Self.windowBytes || (ending && partial.count >= 2) {
+            let count = min(Self.windowBytes, partial.count & ~1)
+            let window = partial.prefix(count)
+            var peak = 0
+            var power = 0
+            var i = window.startIndex
+            while i < window.endIndex {
+                let value = Int(Int16(bitPattern: UInt16(window[i]) | UInt16(window[i + 1]) << 8))
+                peak = max(peak, abs(value))
+                power += value * value
+                i += 2
+            }
+            if peak <= 48 && power <= (count / 2) * 12 * 12 {
+                quiet.append(window)
+                let limit = (heardSpeech ? 64 : 4) * Self.windowBytes
+                if quiet.count > limit {
+                    let excess = quiet.count - limit
+                    if heardSpeech { output.append(quiet.prefix(excess)) }
+                    quiet.removeFirst(excess)
+                }
+            } else {
+                output.append(quiet)
+                quiet.removeAll(keepingCapacity: true)
+                output.append(window)
+                heardSpeech = true
+            }
+            partial.removeFirst(count)
+        }
+        if ending {
+            // 40 ms of preroll and up to 70 ms of tail protect soft onsets and
+            // releases. An all-quiet passage still advances the reading cursor.
+            output.append(quiet.prefix(7 * Self.windowBytes))
+            quiet.removeAll()
+        }
+    }
+}
+
+// The runtime appends 200 ms of literal zero PCM to each complete WAV.
+// Ease only the final 5 ms of generated sound into that confirmed pad.
+// Keep at most the pad and release in reserve while streaming everything else.
+struct PocketWavRelease {
+    private static let paddingBytes = 4800 * 2
+    private static let releaseSamples = 120
+    private var tail = Data()
+
+    mutating func append(_ input: Data, ending: Bool, to output: inout Data) {
+        tail.append(input)
+        if !ending {
+            let reserved = Self.paddingBytes + Self.releaseSamples * 2
+            if tail.count > reserved {
+                let count = (tail.count - reserved) & ~1
+                output.append(tail.prefix(count))
+                tail.removeFirst(count)
+            }
+            return
+        }
+        if tail.count.isMultiple(of: 2), tail.count > Self.paddingBytes,
+           tail.suffix(Self.paddingBytes).allSatisfy({ $0 == 0 }) {
+            let end = tail.endIndex - Self.paddingBytes
+            let frames = min(Self.releaseSamples, (end - tail.startIndex) / 2)
+            for frame in 0..<frames {
+                let i = end - 2 * (frames - frame)
+                let bits = UInt16(tail[i]) | UInt16(tail[i + 1]) << 8
+                let sample = Int(Int16(bitPattern: bits))
+                let eased = UInt16(bitPattern: Int16(sample * (frames - 1 - frame) / max(1, frames - 1)))
+                tail[i] = UInt8(truncatingIfNeeded: eased)
+                tail[i + 1] = UInt8(eased >> 8)
+            }
+        }
+        output.append(tail)
+        tail.removeAll()
+    }
+}

@@ -53,12 +53,9 @@ OCR has a recorded false positive; local AI, neural/custom voices and audiobook
 generation remain unavailable. See [Windows parity](docs/WINDOWS_PARITY.md) and
 the [delivery receipt](docs/validation/windows-0.9.2.json) for evidence and limits.
 
-The delivered Android development APK is **0.9.1 (code 69)** at `~/Desktop/Polymath.apk`, with focused Android emulator checks and local Raphael narration. The installed Mac app and delivered DMG are **1.2.0 (build 100)**, optimized and bundled with offline LaTeX compilation. Functional release acceptance passed; the full security audit remains incomplete. Physical-phone acceptance is still pending. See [migration packaging](docs/MIGRATION_PACKAGING.md) for shared-cache and runtime inputs.
+The signed Android development APK is **0.9.2 (code 70)** at `~/Desktop/Polymath.apk`. Open a text-bearing page in Reader to listen with Raphael. The floating player can pause, resume, stop, and move out of the way. Raphael uses the same Texture-tuned A voice as the Mac at 0.79× speed. Audio and video imports can exceed 512 MiB when the phone has sufficient free space. [Android package and focused checks](docs/validation/android-0.9.2.json).
 
-The **0.9.1 Android release (code 69)** compacts Reader's header/footer and
-offers narration only when the current document or selection has readable text.
-The APK build and package verification passed, along with 27 focused host tests.
-Focused final-APK emulator checks passed, and the matching APK is on Desktop.
+The Mac app and DMG are **1.2.0 (build 100)** and include offline LaTeX compilation. Physical-phone voice likeness and speed still need a device check. See [migration packaging](docs/MIGRATION_PACKAGING.md) for shared-cache and runtime inputs.
 
 Mac app and DMG delivery are the current priority. The preceding signed
 development candidate was **0.9.4 (build 72)** with 280 Utilities; its bundle was
@@ -288,7 +285,7 @@ preview and package evidence remains linked from the [implementation tracker](do
 which maps every inventory item to its workspace, status and test procedure.
 The [Utilities guide](docs/UTILITIES.md) lists all operations and option limits.
 
-## Current delivery status — 5 December 2026
+## Delivery snapshot from 5 December 2026
 
 | Area | Available now | Work awaiting validation |
 | --- | --- | --- |
@@ -306,20 +303,7 @@ These fixes are not yet installed in the 0.8.6 app. See [Slides](docs/SLIDES.md)
 The [four-case validation receipt](docs/validation/slideshow-0.8.8.json) records
 the tested binary and single-display limitation.
 
-The Android source now integrates **Raphael (Pocket Fast)** using a native Rust
-CPU engine and the owner's existing voice reference. In 0.9.1,
-Reader's **File actions** offers narration only for readable PDF page text,
-source text or EPUB chapter text. Video, image, archive and empty-text views
-have no narration action; PDF text must finish loading first. **Settings →
-Read aloud → Preview Raphael** provides the voice sample. Stop remains available
-while preparing or speaking, including after switching files.
-Playback targets the existing 0.85× pace without lowering pitch. The private
-model, tokenizer and voice assets total 116,999,659 bytes; packaging verifies
-their hashes and does not download weights. The 0.8.9 candidate produced Android audio frames and passed a visible Stop
-check in the emulator. Physical-phone audible quality, speed and voice likeness
-still need owner validation. This does not include
-Qwen/Lux cloning, dictation or the Voicebox Python runtime. See
-[Android](docs/ANDROID.md) and [Pocket integration](crates/pocket-voice/README.md).
+Android uses Raphael’s native Rust CPU engine and the existing voice reference. Reader offers narration for readable text on PDF pages, in EPUB chapters and in text files. **Settings → Read aloud → Preview Raphael** plays a short sample. The floating controls let you pause and resume at the same audio position. The app uses one playback stream across successive passages, with the next phrase queued ahead. Playback applies a soft limiter, keeps pitch at the 0.79× pace and fades its last five milliseconds to avoid an abrupt ending. The three offline voice assets total 116,999,659 bytes. [Android guide](docs/ANDROID.md).
 
 The lean Mac Voicebox runtime validated with 0.8.8 remains the packaging default: **491,204,352 bytes**,
 down **128,659,344 bytes (20.8%)** from the full 0.7 runtime. Retained engine
@@ -337,13 +321,7 @@ earlier egui and separate GPUI application are preserved on
 [`egui-gpui-baseline`](https://github.com/nikhilkaushik631/polymath/tree/egui-gpui-baseline).
 Source updates are separate from packaged releases and device acceptance.
 
-Android Studio is not required: the local Android SDK emulator runs the actual
-ARM64 APK. The delivered **0.9.1/code69 APK is 482,439,417 bytes**, SHA-256
-`543a4c6efa922e2072f3099cd7c281b5306525d1ca4cc0ca3b29cf23c094d38c`.
-Signature, ZIP/ELF 16 KiB alignment and bundled voice checks passed with the
-existing signing certificate. The Desktop copy matches; see the
-[package receipt](docs/validation/android-0.9.1.json) and
-[focused emulator record](docs/validation/android-emulator-0.9.1.json).
+The delivered **0.9.2/code70 ARM64 APK is 544,290,284 bytes**. SHA-256 `e71388a22eeb5262a9fa3d709e8270f9833f1dcb9c0ea6a6e40eb5b1ac9e5542`. APK signature, signing-key continuity, ZIP checks, 16 KiB native alignment and Raphael asset hashes are recorded in the [Android package receipt](docs/validation/android-0.9.2.json). The delivered build passed offline Reader narration, a 23-second pause, resume, draggable controls, cancellation and a cached voice upgrade on an ARM64 Android 15 emulator. [Emulator results](docs/validation/android-emulator-0.9.2.json).
 The security audit remains incomplete and is not a release clearance.
 
 ## LaTeX compilation

@@ -1,0 +1,60 @@
+{
+  "issues": [
+    {
+      "package": "mlx-audio",
+      "requires": "huggingface_hub>=1.0",
+      "problem": "version-conflict",
+      "frozen": "0.36.2"
+    },
+    {
+      "package": "mlx-audio",
+      "requires": "transformers>=5.0.0",
+      "problem": "version-conflict",
+      "frozen": "4.57.3"
+    },
+    {
+      "package": "mlx-lm",
+      "requires": "transformers>=5.0.0",
+      "problem": "version-conflict",
+      "frozen": "4.57.3"
+    },
+    {
+      "package": "omnivoice",
+      "requires": "gradio",
+      "problem": "deliberately-excluded-profile"
+    },
+    {
+      "package": "omnivoice",
+      "requires": "tensorboardx",
+      "problem": "deliberately-excluded-profile"
+    },
+    {
+      "package": "omnivoice",
+      "requires": "transformers>=5.3.0",
+      "problem": "version-conflict",
+      "frozen": "4.57.3"
+    },
+    {
+      "package": "omnivoice",
+      "requires": "webdataset",
+      "problem": "deliberately-excluded-profile"
+    },
+    {
+      "package": "qwen-tts",
+      "requires": "gradio",
+      "problem": "deliberately-excluded-profile"
+    }
+  ],
+  "extras": {
+    "jsonargparse": [
+      "signatures",
+      "typing-extensions"
+    ],
+    "smart-open": [
+      "http"
+    ],
+    "uvicorn": [
+      "standard"
+    ]
+  }
+}

@@ -1,0 +1,2096 @@
+diff --git a/Cargo.toml b/Cargo.toml
+index d641fd477c58713d850eed7a03c7ca8afc5c5776..6fbf4d779d13d55f015ca56b37db11a5499933c9 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -338,19 +338,19 @@ vello_common = { path = "vendor/vello_common" }
+ vello_cpu = { path = "vendor/vello_cpu" }
+ skrifa = { path = "vendor/skrifa" }
+ kurbo = { path = "vendor/kurbo" }
+-ecolor = { git = "https://github.com/storytold/egui.git", rev = "2bb73d8a200c75634e547460124e6ed1b280547f" }
+-emath = { git = "https://github.com/storytold/egui.git", rev = "2bb73d8a200c75634e547460124e6ed1b280547f" }
+-epaint = { git = "https://github.com/storytold/egui.git", rev = "2bb73d8a200c75634e547460124e6ed1b280547f" }
+-epaint_default_fonts = { git = "https://github.com/storytold/egui.git", rev = "2bb73d8a200c75634e547460124e6ed1b280547f" }
+-egui = { git = "https://github.com/storytold/egui.git", rev = "2bb73d8a200c75634e547460124e6ed1b280547f" }
+-egui-winit = { git = "https://github.com/storytold/egui.git", rev = "2bb73d8a200c75634e547460124e6ed1b280547f" }
+-egui-wgpu = { git = "https://github.com/storytold/egui.git", rev = "2bb73d8a200c75634e547460124e6ed1b280547f" }
+-egui_glow = { git = "https://github.com/storytold/egui.git", rev = "2bb73d8a200c75634e547460124e6ed1b280547f" }
+-egui_kittest = { git = "https://github.com/storytold/egui.git", rev = "2bb73d8a200c75634e547460124e6ed1b280547f" }
+-eframe = { git = "https://github.com/storytold/egui.git", rev = "2bb73d8a200c75634e547460124e6ed1b280547f" }
++ecolor = { path = "../egui/crates/ecolor",  }
++emath = { path = "../egui/crates/emath",  }
++epaint = { path = "../egui/crates/epaint",  }
++epaint_default_fonts = { path = "../egui/crates/epaint_default_fonts",  }
++egui = { path = "../egui/crates/egui",  }
++egui-winit = { path = "../egui/crates/egui-winit",  }
++egui-wgpu = { path = "../egui/crates/egui-wgpu",  }
++egui_glow = { path = "../egui/crates/egui_glow",  }
++egui_kittest = { path = "../egui/crates/egui_kittest",  }
++eframe = { path = "../egui/crates/eframe",  }
+ # egui-winit at the egui rev above calls `with_tool_window` and the X11 `with_skip_taskbar`, which
+ # this winit rev adds. Move the two pins together; craft::egui_fork::{WINIT_GIT, WINIT_REV} must equal this entry.
+-winit ={ git = "https://github.com/storytold/winit.git", rev = "60d49bec0ab21a0f085dd0f89587771d42fdeda4" }
++winit = { path = "../winit",  }
+ 
+ # symphonia's FLAC decoder restores LPC samples as `residual + (prediction as i32)`. In a valid
+ # 32-bit stream the prediction can leave the i32 range while the sum does not, so a debug build
+diff --git a/crates/audio/src/aac/decoder.rs b/crates/audio/src/aac/decoder.rs
+index 4d0be170f708d7a5485157e3fd2b351ae8345997..4b66cfd88ac05cf333d4640aa2be1bbfd49457e6 100644
+--- a/crates/audio/src/aac/decoder.rs
++++ b/crates/audio/src/aac/decoder.rs
+@@ -699,6 +699,16 @@ mod tests {
+     use super::*;
+     use craft_media::bitstream::BitWriter;
+ 
++    #[test]
++    fn parsed_config_rejects_960_sample_frames_before_decoding() {
++        // The byte parser already rejects 960-sample frames. The public parsed-config
++        // constructor must enforce the same limit instead of decoding them as 1024 samples.
++        let mut config = AudioSpecificConfig::lc(4, 2);
++        assert!(Decoder::from_config(config.clone()).is_ok());
++        config.frame_length_flag = true;
++        assert!(matches!(Decoder::from_config(config), Err(Error::Unsupported("960-sample frames"))));
++    }
++
+     #[cfg(feature = "aac-encode")]
+     #[test]
+     fn nora_pce_encoded_signal_metadata_preserves_pcm() {
+diff --git a/crates/audio/src/read/mod.rs b/crates/audio/src/read/mod.rs
+index 390834fc40d805ad5343fd2d1cbe80e806b182fd..5dfb1c635c7a0121a920e8fd4d2ff383d78c7e82 100644
+--- a/crates/audio/src/read/mod.rs
++++ b/crates/audio/src/read/mod.rs
+@@ -248,6 +248,21 @@ impl Decoder<'static> {
+     pub fn open(source: impl SharedSource, ext_hint: Option<&str>, opts: &DecodeOptions) -> Result<Decoder<'static>> {
+         Decoder::from_src(Src::Shared(Arc::new(source)), ext_hint, opts)
+     }
++
++    /// Open only with the native, offset-reading decoders. Unlike [`Decoder::open`], this
++    /// never falls back to the whole-input Symphonia adapter, even when the `symphonia`
++    /// feature is enabled by another dependency. A caller can supply its own streaming
++    /// fallback after [`AudioError::Unsupported`]. Packet and container parsing limits still
++    /// apply; this is not a bound on all decoder memory.
++    pub fn open_native(source: impl SharedSource, ext_hint: Option<&str>, opts: &DecodeOptions) -> Result<Decoder<'static>> {
++        let src = Src::Shared(Arc::new(source));
++        let head = src.head_checked()?;
++        let container = detect_container(&head, ext_hint);
++        match Native::open(&src, container, opts.track) {
++            Some(result) => Ok(Decoder { inner: Inner::Native(Box::new(result?)) }),
++            None => Err(AudioError::Unsupported("no native streaming decoder for this audio format".into())),
++        }
++    }
+ }
+ 
+ impl<'a> Decoder<'a> {
+@@ -558,3 +573,39 @@ fn not_built(src: &Src<'_>) -> AudioError {
+         None => AudioError::Unsupported("not a recognized audio format".into()),
+     }
+ }
++
++#[cfg(test)]
++mod native_source_tests {
++    use super::*;
++    use std::sync::atomic::{AtomicUsize, Ordering};
++
++    struct CountedCaf(Arc<AtomicUsize>);
++    impl crate::ByteSource for CountedCaf {
++        fn len(&self) -> u64 {
++            128 * 1024
++        }
++        fn read_at(&self, offset: u64, bytes: &mut [u8]) -> std::io::Result<()> {
++            self.0.fetch_max(bytes.len(), Ordering::Relaxed);
++            bytes.fill(0);
++            let header = b"caff\0\x01\0\0";
++            for (index, byte) in bytes.iter_mut().enumerate() {
++                if let Some(value) = usize::try_from(offset).ok().and_then(|offset| offset.checked_add(index)).and_then(|at| header.get(at)) {
++                    *byte = *value;
++                }
++            }
++            Ok(())
++        }
++    }
++
++    #[test]
++    fn explicit_native_open_never_reads_the_whole_unsupported_source() {
++        // CAF intentionally needs the fallback. The source is larger than the header probe,
++        // so accidentally calling the unified-feature fallback observes a whole-file read.
++        // No encoded fixture or large allocation is needed to distinguish the two paths.
++        let largest = Arc::new(AtomicUsize::new(0));
++        let result = Decoder::open_native(CountedCaf(largest.clone()), Some("caf"), &DecodeOptions::default());
++        assert!(matches!(result, Err(AudioError::Unsupported(_))));
++        assert!(largest.load(Ordering::Relaxed) <= 64 * 1024);
++        assert!(largest.load(Ordering::Relaxed) > 0);
++    }
++}
+diff --git a/crates/audio/src/read/native.rs b/crates/audio/src/read/native.rs
+index 6c273a13a414e6282e36830a7b11d0cdd9b1a3ba..1f8674099355f9927c8234db3aab2b78d3630946 100644
+--- a/crates/audio/src/read/native.rs
++++ b/crates/audio/src/read/native.rs
+@@ -1924,6 +1924,64 @@ mod ac3_tests {
+     }
+ }
+ 
++#[cfg(test)]
++mod opus_seek_tests {
++    use crate::{DecodeOptions, Decoder};
++    use craft_media::ogg;
++    use std::sync::Arc;
++
++    fn long_original_opus() -> Vec<u8> {
++        // The repository's contributor-original tiny tone supplies compressed packets. Repeat
++        // those packets in one newly timed logical stream: no external encoder or large asset.
++        // Sequential decoding remains the independent timing/state reference for every seek.
++        let original = include_bytes!("../../tests/fixtures/tone.opus");
++        let file = ogg::open(original.as_slice()).expect("owned Opus fixture");
++        let index = file.stream_of(ogg::Codec::Opus).expect("Opus track");
++        let stream = &file.streams[index];
++        let mut writer = ogg::PageWriter::new(81);
++        let mut bytes = Vec::new();
++        for header in &stream.headers {
++            bytes.extend(writer.header(header));
++        }
++        let mut granule = 0i64;
++        for _ in 0..80 {
++            for (packet_index, packet) in stream.packets.iter().enumerate() {
++                let data = file.read_packet(original.as_slice(), index, packet_index).expect("original packet");
++                granule += i64::from(ogg::opus_packet_samples(packet.prefix, packet.size).expect("valid duration"));
++                bytes.extend(writer.packet(&data, granule));
++            }
++        }
++        bytes.extend(writer.finish(None));
++        bytes
++    }
++
++    #[test]
++    fn hybrid_opus_seeks_preserve_settled_pcm_beyond_the_preroll_window() {
++        let source = Arc::new(long_original_opus());
++        let mut decoder = Decoder::open_native(source, Some("opus"), &DecodeOptions::default()).expect("native source");
++        let mut original = Vec::new();
++        while let Some(block) = decoder.next_block().expect("sequential decode") {
++            original.extend_from_slice(&block.channels[0]);
++        }
++        assert!(original.len() > 6 * 48_000);
++        for seconds in [0.25, 3.25, 4.75] {
++            let target = (seconds * 48_000.0) as usize;
++            assert_eq!(decoder.seek(target as u64).expect("seek"), target as u64);
++            let mut actual = Vec::new();
++            while actual.len() < 4096 {
++                let block = decoder.next_block().expect("seek decode").expect("audio after seek");
++                actual.extend_from_slice(&block.channels[0]);
++            }
++            let error = actual[2048..4096]
++                .iter()
++                .zip(&original[target + 2048..target + 4096])
++                .map(|(actual, original)| (actual - original).abs())
++                .fold(0.0f32, f32::max);
++            assert!(error < 0.005, "seek {seconds}s differs from sequential PCM by {error}");
++        }
++    }
++}
++
+ #[cfg(all(test, feature = "ac3-decode", feature = "eac3-encode"))]
+ mod eac3_7_1_tests {
+     #![allow(clippy::unwrap_used)]
+diff --git a/crates/audio/src/track.rs b/crates/audio/src/track.rs
+index c00641a76d00545b5d72b3d193dcc19eccb08aec..302f79cbc65c50214616192a1298bc1ba942ac1c 100644
+--- a/crates/audio/src/track.rs
++++ b/crates/audio/src/track.rs
+@@ -699,7 +699,7 @@ impl TrackDecoder {
+     }
+ 
+     /// Frames to decode before a seek target and drop, so the decoder has settled when the target
+-    /// is reached: two AAC frames, 320 ms of Opus (more than the 80 ms RFC 7845 §4.6 asks for at
++    /// is reached: two AAC frames, one second of Opus (more than the 80 ms RFC 7845 §4.6 asks for at
+     /// least, so that CELT's energy prediction has settled), one AC-3 or MP1/MP2 frame
+     /// (their filter banks overlap one frame), for MP3 the frames its bit reservoir can reach back
+     /// over and two more, none for ALAC (its packets decode independently)
+@@ -809,7 +809,7 @@ fn reorder(mut channels: Vec<Vec<f32>>, order: Option<&[usize]>) -> Vec<Vec<f32>
+ /// from a decode from the start (libopus's too); after 200 ms about 60 dB; after sixteen 20 ms
+ /// frames (320 ms), about 90 dB.
+ #[cfg(feature = "opus-decode")]
+-const OPUS_PREROLL_FRAMES: usize = 16 * 960;
++const OPUS_PREROLL_FRAMES: usize = 48_000;
+ 
+ /// Frames of an MP3 stream decoded before a seek target when neither a lookahead nor a decoded
+ /// frame has said what the stream is: the most any stream needs. The smallest frames (8 kbit/s at
+diff --git a/crates/gif/src/frames.rs b/crates/gif/src/frames.rs
+index 526598576d5241a0afe9a9369d293d247ddcc949..0045604ca796e76157eda8743dac7f77ee93d602 100644
+--- a/crates/gif/src/frames.rs
++++ b/crates/gif/src/frames.rs
+@@ -132,6 +132,88 @@ pub fn read_frames(bytes: &[u8], limits: &FrameLimits) -> Result<Animation, Fram
+     collect(width, height, decoder.into_frames().take(limits.max_frames), limits, has_more)
+ }
+ 
++/// Decode every composited frame without retaining an animation-sized vector.
++///
++/// Unlike [`read_frames`], this strict visitor rejects incomplete input and any
++/// limit or damaged frame instead of returning a partial animation. `max_bytes`
++/// bounds cumulative RGBA work, not retained memory. Frames are never merged.
++/// `check` runs between frames and on decoder reads/seeks, allowing callers to
++/// enforce cancellation and deadlines. The visitor owns only the current frame;
++/// callers remain responsible for bounding anything they retain from it.
++pub fn visit_frames(
++    bytes: &[u8],
++    limits: &FrameLimits,
++    mut check: impl FnMut() -> Result<(), FrameError>,
++    mut visit: impl FnMut(usize, AnimFrame) -> Result<(), FrameError>,
++) -> Result<usize, FrameError> {
++    use std::cell::RefCell;
++    check()?;
++    let mut text_controls = Vec::new();
++    let info = crate::scan_with_text_controls(bytes, limits.max_frames.saturating_add(1), |offset| text_controls.push(offset))
++        .ok_or_else(|| FrameError::Malformed("not a GIF".into()))?;
++    if !info.complete || info.frames.is_empty() {
++        return Err(FrameError::Malformed("incomplete GIF or no frames".into()));
++    }
++    let canvas = u64::from(info.width) * u64::from(info.height) * 4;
++    let allocation = limits.max_decode_bytes.unwrap_or_else(|| limits.max_canvas_bytes.saturating_mul(2));
++    if limits.max_frames == 0
++        || info.frames.len() > limits.max_frames
++        || canvas == 0
++        || canvas > limits.max_canvas_bytes
++        || canvas > allocation
++        || canvas.checked_mul(info.frames.len() as u64).is_none_or(|n| n > limits.max_bytes)
++    {
++        return Err(FrameError::LimitExceeded("frame count, canvas or cumulative decode budget".into()));
++    }
++    // The header walk and first-frame plausibility policy are shared with the
++    // retained decoder, including controls consumed by Plain Text extensions.
++    if !crate::plausible(info.bytes_to_back(4, 1 << 28), bytes.len(), 1 << 14) {
++        return Err(FrameError::LimitExceeded("file cannot back its declared canvas".into()));
++    }
++    let check = RefCell::new(check);
++    struct Checked<'a, R, C> {
++        inner: R,
++        check: &'a RefCell<C>,
++    }
++    impl<R: Read, C: FnMut() -> Result<(), FrameError>> Read for Checked<'_, R, C> {
++        fn read(&mut self, out: &mut [u8]) -> io::Result<usize> {
++            (self.check.borrow_mut())().map_err(io::Error::other)?;
++            self.inner.read(out)
++        }
++    }
++    impl<R: Seek, C: FnMut() -> Result<(), FrameError>> Seek for Checked<'_, R, C> {
++        fn seek(&mut self, position: SeekFrom) -> io::Result<u64> {
++            (self.check.borrow_mut())().map_err(io::Error::other)?;
++            self.inner.seek(position)
++        }
++    }
++    let input = DecoderInput { bytes: Cursor::new(bytes), text_controls };
++    let malformed = |e: image::ImageError| FrameError::Malformed(e.to_string());
++    let mut decoder = GifDecoder::new(BufReader::new(Checked { inner: input, check: &check })).map_err(malformed)?;
++    let mut il = image::Limits::default();
++    il.max_alloc = Some(allocation);
++    decoder.set_limits(il).map_err(malformed)?;
++    let mut count = 0;
++    for frame in decoder.into_frames() {
++        (check.borrow_mut())()?;
++        if count >= info.frames.len() {
++            return Err(FrameError::Malformed("decoder produced unexpected extra frames".into()));
++        }
++        let frame = frame.map_err(malformed)?;
++        let rgba = frame.into_buffer().into_raw();
++        if rgba.len() as u64 != canvas {
++            return Err(FrameError::Malformed("decoded frame differs from the logical canvas".into()));
++        }
++        visit(count, AnimFrame { rgba, delay_ms: u32::from(info.frames[count].delay_cs) * 10 })?;
++        count += 1;
++    }
++    (check.borrow_mut())()?;
++    if count != info.frames.len() {
++        return Err(FrameError::Malformed("decoder ended before every image descriptor".into()));
++    }
++    Ok(count)
++}
++
+ /// Present default flags, delay and transparent index for controls consumed by
+ /// skipped text blocks. Keep offsets stable and copy only the bytes being read.
+ struct DecoderInput<'a> {
+@@ -253,6 +335,44 @@ mod tests {
+         a.frames.iter().map(|f| (f.rgba[0], f.delay_ms)).collect()
+     }
+ 
++    #[test]
++    fn streaming_visit_preserves_frames_and_rejects_partial_or_cancelled_work() {
++        // Original synthetic colors/timing, produced by the local fixture helper.
++        let bytes = gif(&[(10, 0), (10, 5), (200, 1)]);
++        let retained = read_frames(&bytes, &FrameLimits::default()).unwrap();
++        let mut visited = Vec::new();
++        visit_frames(
++            &bytes,
++            &FrameLimits::default(),
++            || Ok(()),
++            |index, frame| {
++                assert_eq!(index, visited.len());
++                visited.push(frame);
++                Ok(())
++            },
++        )
++        .unwrap();
++        assert_eq!(visited, retained.frames);
++        assert!(visit_frames(&bytes[..bytes.len() - 1], &FrameLimits::default(), || Ok(()), |_, _| Ok(())).is_err());
++
++        let cancelled = std::cell::Cell::new(false);
++        let mut count = 0;
++        let result = visit_frames(
++            &bytes,
++            &FrameLimits::default(),
++            || {
++                if cancelled.get() { Err(FrameError::Malformed("cancelled".into())) } else { Ok(()) }
++            },
++            |_, _| {
++                count += 1;
++                cancelled.set(true);
++                Ok(())
++            },
++        );
++        assert!(result.is_err());
++        assert_eq!(count, 1);
++    }
++
+     #[test]
+     fn plain_text_control_does_not_change_the_decoded_images() {
+         let mut bytes = Vec::new();
+diff --git a/crates/pages/src/ui/view.rs b/crates/pages/src/ui/view.rs
+index 3e9b366392b80f25cfa1191180e9db1d54553dcc..732cb75bfc274f4760c5dd47362abf48165598e4 100644
+--- a/crates/pages/src/ui/view.rs
++++ b/crates/pages/src/ui/view.rs
+@@ -477,6 +477,7 @@ pub struct PageView<'a> {
+     reach: f32,
+     go_to_place: GoToPlace,
+     fill_screen: bool,
++    compact: bool,
+     floating_scrollbars: bool,
+     pixel_aligned_pages: bool,
+     turn_per_line_event: bool,
+@@ -512,12 +513,21 @@ impl<'a> PageView<'a> {
+             reach: PICTURE_REACH,
+             go_to_place: GoToPlace::AfterRowAbove,
+             fill_screen: false,
++            compact: false,
+             floating_scrollbars: false,
+             pixel_aligned_pages: false,
+             turn_per_line_event: false,
+         }
+     }
+ 
++    /// Narrow reading surfaces use small page margins and thin overlay scroll bars.
++    /// The document still scrolls normally and explicit zoom choices are retained.
++    #[must_use]
++    pub fn compact(mut self, on: bool) -> Self {
++        self.compact = on;
++        self
++    }
++
+     /// Where Go To puts a page's top in the view: after the row above by default, the page gap above it with
+     /// [`GoToPlace::GapAbove`] (PdfCraft's).
+     #[must_use]
+@@ -734,11 +744,17 @@ impl<'a> PageView<'a> {
+             reach,
+             go_to_place,
+             fill_screen,
++            compact,
+             floating_scrollbars,
+             pixel_aligned_pages,
+             turn_per_line_event,
+         } = self;
+         let mut spacing = PageMetrics::new().show_at(ui, Rect::from_min_size(rect.min, Vec2::ZERO)).spacing;
++        if compact {
++            spacing.side = 8.0;
++            spacing.margin = 8.0;
++            spacing.gap = 12.0;
++        }
+         // Filling the screen, the pages keep no margin above or below and no gutter beside them, and draw no border.
+         let border = if fill_screen {
+             spacing.margin = 0.0;
+@@ -805,6 +821,7 @@ impl<'a> PageView<'a> {
+                 border,
+                 keep,
+                 reach,
++                compact,
+                 floating_scrollbars,
+                 pixel_aligned_pages,
+                 turn_per_line_event,
+@@ -878,6 +895,7 @@ struct Inputs<'a> {
+     turn_per_line_event: bool,
+     /// With `PageView::rulers`, the view's whole rect, strips included; the canvas shows inside the strips.
+     strips: Option<Rect>,
++    compact: bool,
+ }
+ 
+ impl Inputs<'_> {
+@@ -1060,8 +1078,22 @@ fn run_pass(
+     inputs: &Inputs<'_>,
+     mut before: impl FnMut(&mut Ui, &PageBody<'_>) -> Option<CanvasView>,
+ ) -> Option<(Seen, Pending)> {
+-    let Inputs { source, describer, build, rect, given, paper, navigation, border, keep, reach, floating_scrollbars, pixel_aligned_pages, .. } =
+-        *inputs;
++    let Inputs {
++        source,
++        describer,
++        build,
++        rect,
++        given,
++        paper,
++        navigation,
++        border,
++        keep,
++        reach,
++        floating_scrollbars,
++        pixel_aligned_pages,
++        compact,
++        ..
++    } = *inputs;
+     let mut state = held.read(cx)?;
+     let started = state.clone();
+     state.normalise();
+@@ -1321,7 +1353,8 @@ fn run_pass(
+             let fraction = if row.overflow > 0.0 { ((top - row.start) / row.overflow).clamp(0.0, 1.0) } else { 0.0 };
+             (row, fraction, top)
+         };
+-        let bars = CanvasScrollbars::new(words.scroll_bars.clone(), Bind::given(bar_view), DocRect::from_origin_size(Point::ZERO, document));
++        let bars = CanvasScrollbars::new(words.scroll_bars.clone(), Bind::given(bar_view), DocRect::from_origin_size(Point::ZERO, document))
++            .compact(compact);
+         // The tip names the page at the top of the view the thumb moved to: the bars ask for it once they know the move.
+         let format = env.format();
+         let (top_lo, top_hi) = geo.y_range(vh);
+diff --git a/crates/pdf/tests/interpretation.rs b/crates/pdf/tests/interpretation.rs
+index 41107c2537b42c35703273c6b0b56083ee891bc6..caacf185077ca0db01b3cc030725f6a98f3ab466 100644
+--- a/crates/pdf/tests/interpretation.rs
++++ b/crates/pdf/tests/interpretation.rs
+@@ -254,10 +254,15 @@ mod rendered {
+ 
+     /// The share of a 40 x 20 pt page painted red (the fill), after `text` and then the fill.
+     fn red_share(text: &str) -> f64 {
++        red_share_with_form(text, "")
++    }
++
++    fn red_share_with_form(text: &str, form: &str) -> f64 {
+         let content = format!("q {text} 1 0 0 rg 0 0 40 20 re f Q");
+         let bytes = format!(
+-            "%PDF-1.7\n1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 40 20] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> /XObject << /Square 6 0 R >> >> >> endobj\n4 0 obj << /Length {} >> stream\n{content}\nendstream endobj\n5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >> endobj\n6 0 obj << /Type /XObject /Subtype /Form /BBox [0 0 10 10] /Length 14 >> stream\n0 0 10 10 re f\nendstream endobj\ntrailer << /Root 1 0 R >>\n%%EOF",
+-            content.len()
++            "%PDF-1.7\n1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 40 20] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> /XObject << /Inner 6 0 R >> >> >> endobj\n4 0 obj << /Length {} >> stream\n{content}\nendstream endobj\n5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >> endobj\n6 0 obj << /Type /XObject /Subtype /Form /BBox [0 0 40 20] /Resources << /Font << /F1 5 0 R >> >> /Length {} >> stream\n{form}\nendstream endobj\ntrailer << /Root 1 0 R >>\n%%EOF",
++            content.len(),
++            form.len()
+         );
+         let pdf = craft_pdf::open_slice(bytes.as_bytes(), None).unwrap();
+         let page = raster::render(&pdf.pages()[0], &RenderCache::new(), &Default::default(), &Options { background: [255; 4], ..Default::default() })
+@@ -275,6 +280,22 @@ mod rendered {
+         assert!(through > 0.02 && through < 0.5, "visible glyphs in 7 Tr: the fill shows through the H only ({through})");
+         assert!(red_share("BT 7 Tr /F1 12 Tf 4 4 Td ET") > 0.99, "no glyph shown: the clip is unchanged");
+     }
++
++    /// A form's stray ET cannot consume its caller's unfinished text clip.
++    #[test]
++    fn nested_form_cannot_consume_the_parent_text_clip() {
++        let baseline = red_share("BT 7 Tr /F1 12 Tf 4 4 Td (H) Tj ET");
++        assert!(baseline > 0.02 && baseline < 0.5);
++        let nested = red_share_with_form("BT 7 Tr /F1 12 Tf 4 4 Td (H) Tj /Inner Do ET", "ET");
++        assert_eq!(nested, baseline, "the parent glyph still masks the later fill");
++    }
++
++    /// A form with no ET cannot leave outlines for the caller's stray ET to consume.
++    #[test]
++    fn unfinished_form_text_clip_does_not_mask_the_parent_fill() {
++        let nested = red_share_with_form("/Inner Do ET", "BT 7 Tr /F1 12 Tf 4 4 Td (H) Tj");
++        assert!(nested > 0.99, "the form's unfinished clip does not escape: {nested}");
++    }
+ }
+ 
+ /// A path reaches the device as a rectangle only when it is one. A five-point open polyline whose
+diff --git a/crates/platform/Cargo.toml b/crates/platform/Cargo.toml
+index b09c4e8b16acf2eb8918c526e9f4ffc436dd2d8c..967c0eeae1db4602df6f3d031d082a4c5c8500ed 100644
+--- a/crates/platform/Cargo.toml
++++ b/crates/platform/Cargo.toml
+@@ -67,7 +67,7 @@ notify = { version = "9", optional = true }
+ # freedesktop trash elsewhere. Never deletes for good: an item the system can't recycle fails and stays.
+ trash = { version = "5.4", optional = true }
+ 
+-[target.'cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))'.dependencies]
++[target.'cfg(all(unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")))'.dependencies]
+ zbus = { version = "5", default-features = false, features = ["async-io"], optional = true }
+ futures-lite = { version = "2", optional = true }
+ async-channel = { version = "2", optional = true }
+@@ -128,3 +128,6 @@ craft-testkit = { workspace = true }
+ 
+ [target.'cfg(target_arch = "wasm32")'.dev-dependencies]
+ wasm-bindgen-test = "0.3"
++
++[target.'cfg(target_os = "android")'.dependencies]
++polymath-android-platform = { path = "../../../../polymath/crates/android-platform" }
+diff --git a/crates/platform/src/appearance.rs b/crates/platform/src/appearance.rs
+index 5024655420123d87cf5ee55bac98c79d48345e10..9f9937fd271dd0d481d89ffd6a6176b70ba6d182 100644
+--- a/crates/platform/src/appearance.rs
++++ b/crates/platform/src/appearance.rs
+@@ -53,7 +53,7 @@ struct Shared {
+     /// GNOME's `icon-theme` name as the desktop reported it; `None` until an answer arrives.
+     icons: Mutex<Option<String>>,
+     /// `XDG_CURRENT_DESKTOP` names GNOME; read once when the watcher starts.
+-    #[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
++    #[cfg(all(unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")))]
+     gnome: bool,
+     #[cfg(not(target_arch = "wasm32"))]
+     wake: Box<dyn Fn() + Send + Sync>,
+@@ -72,7 +72,7 @@ impl Shared {
+             settled_changed: Condvar::new(),
+             layout: Mutex::new(None),
+             icons: Mutex::new(None),
+-            #[cfg(all(unix, not(target_os = "macos")))]
++            #[cfg(all(unix, not(any(target_os = "macos", target_os = "android"))))]
+             gnome: is_gnome_session(&|k| std::env::var(k).ok()),
+             wake,
+         }
+@@ -89,7 +89,7 @@ impl Shared {
+         *self.settled.lock().unwrap_or_else(PoisonError::into_inner) = true;
+         self.settled_changed.notify_all();
+     }
+-    #[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
++    #[cfg(all(unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")))]
+     fn publish(&self, theme: Option<Theme>) {
+         let code = match theme {
+             Some(Theme::Dark) => 1,
+@@ -119,7 +119,7 @@ impl Shared {
+             (self.wake)();
+         }
+     }
+-    #[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
++    #[cfg(all(unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")))]
+     fn publish_contrast(&self, contrast: Contrast) {
+         self.publish_code(
+             &self.contrast,
+@@ -134,18 +134,18 @@ impl Shared {
+         self.publish_code(&self.motion, if reduced { 2 } else { 1 });
+     }
+     /// `None` is no scaling: the desktop's value is out of range, or there is none.
+-    #[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
++    #[cfg(all(unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")))]
+     fn publish_text_scale(&self, scale: Option<f32>) {
+         let bits = scale.map_or(0, f32::to_bits);
+         if self.text_scale.swap(bits, Ordering::AcqRel) != bits {
+             self.changed();
+         }
+     }
+-    #[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
++    #[cfg(all(unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")))]
+     fn publish_layout(&self, layout: String) {
+         self.publish_text(&self.layout, layout);
+     }
+-    #[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
++    #[cfg(all(unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")))]
+     fn publish_icons(&self, icons: String) {
+         // The GNOME key holds a value on every desktop that has the schema (`gsettings` answers
+         // "Adwaita" on KDE), but it is the user's setting only on GNOME-like desktops.
+@@ -153,7 +153,7 @@ impl Shared {
+             self.publish_text(&self.icons, icons);
+         }
+     }
+-    #[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
++    #[cfg(all(unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")))]
+     fn publish_text(&self, slot: &Mutex<Option<String>>, text: String) {
+         let mut current = slot.lock().unwrap_or_else(PoisonError::into_inner);
+         if current.as_deref() == Some(text.as_str()) {
+@@ -180,7 +180,7 @@ pub struct Watcher {
+ #[cfg(not(target_arch = "wasm32"))]
+ enum Worker {
+     /// Linux and the BSDs: the portal subscription, raced against `stop` on its own executor.
+-    #[cfg(all(unix, not(target_os = "macos")))]
++    #[cfg(all(unix, not(any(target_os = "macos", target_os = "android"))))]
+     Portal { stop: async_channel::Sender<()>, worker: Option<std::thread::JoinHandle<()>>, finished: std::sync::mpsc::Receiver<()> },
+     /// Windows and macOS: the polling loop of `native`, which waits on `stop` between reads.
+     #[cfg(any(windows, target_os = "macos"))]
+@@ -200,7 +200,7 @@ impl Watcher {
+     /// that reads the system's animation setting once a second and answers
+     /// [`reduced_motion`](Self::reduced_motion) only: theme and contrast stay `None` there.
+     pub fn start_active(active: bool, wake: impl Fn() + Send + Sync + 'static) -> Option<Self> {
+-        #[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
++        #[cfg(all(unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")))]
+         {
+             Self::spawn(active, wake, portal::watch)
+         }
+@@ -210,7 +210,7 @@ impl Watcher {
+             let (stop, finished, thread) = native::spawn(Arc::clone(&shared))?;
+             Some(Self { shared, worker: Worker::Native { stop, finished, thread: Some(thread) } })
+         }
+-        #[cfg(not(any(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")), windows, target_os = "macos")))]
++        #[cfg(not(any(all(unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")), windows, target_os = "macos")))]
+         {
+             let _ = (active, wake);
+             None
+@@ -319,7 +319,7 @@ impl Watcher {
+     pub fn set_active(&self, active: bool) {
+         self.shared.active.store(active, Ordering::Release);
+     }
+-    #[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
++    #[cfg(all(unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")))]
+     fn spawn<F: std::future::Future<Output = ()> + 'static>(
+         active: bool,
+         wake: impl Fn() + Send + Sync + 'static,
+@@ -351,8 +351,9 @@ impl Drop for Watcher {
+         #[cfg(not(target_arch = "wasm32"))]
+         {
+             self.shared.settle();
++            #[cfg(not(target_os = "android"))]
+             match &mut self.worker {
+-                #[cfg(all(unix, not(target_os = "macos")))]
++                #[cfg(all(unix, not(any(target_os = "macos", target_os = "android"))))]
+                 Worker::Portal { stop, worker, finished } => {
+                     stop.close();
+                     if let Some(worker) = worker.take() {
+@@ -405,7 +406,7 @@ fn media_matches(query: &str) -> Option<bool> {
+ /// socket or a tiling entry means no; otherwise the first set of `XDG_CURRENT_DESKTOP`,
+ /// `XDG_SESSION_DESKTOP`, `DESKTOP_SESSION` decides by containing "gnome"; with none set,
+ /// `KDE_FULL_SESSION` means no and `GNOME_DESKTOP_SESSION_ID` means yes.
+-#[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
++#[cfg(all(unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")))]
+ fn is_gnome_session(var: &dyn Fn(&str) -> Option<String>) -> bool {
+     const TILING: &[&str] =
+         &["sway", "hyprland", "i3", "niri", "river", "bspwm", "awesome", "dwl", "qtile", "herbstluftwm", "leftwm", "xmonad", "dwm"];
+@@ -419,9 +420,9 @@ fn is_gnome_session(var: &dyn Fn(&str) -> Option<String>) -> bool {
+     var("KDE_FULL_SESSION").is_none() && var("GNOME_DESKTOP_SESSION_ID").is_some()
+ }
+ 
+-#[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
++#[cfg(all(unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")))]
+ mod files;
+ #[cfg(any(windows, target_os = "macos", all(test, not(target_arch = "wasm32"))))]
+ mod native;
+-#[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
++#[cfg(all(unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")))]
+ mod portal;
+diff --git a/crates/platform/src/clipboard/backend.rs b/crates/platform/src/clipboard/backend.rs
+index a85b853b8926f665975cdeb24bd984ca02c392c8..57b528d424981fb68a771ec08d0264d665abeb5b 100644
+--- a/crates/platform/src/clipboard/backend.rs
++++ b/crates/platform/src/clipboard/backend.rs
+@@ -6,11 +6,11 @@ use std::sync::atomic::AtomicBool;
+ #[cfg(all(feature = "clipboard-system", not(target_arch = "wasm32")))]
+ use std::time::Instant;
+ 
+-#[cfg(all(feature = "clipboard-system", not(target_arch = "wasm32"), not(all(unix, not(target_os = "macos")))))]
++#[cfg(all(feature = "clipboard-system", not(target_arch = "wasm32"), not(all(unix, not(any(target_os = "macos", target_os = "android"))))))]
+ use super::convert::trim_cr;
+ #[cfg(all(feature = "clipboard-system", not(target_arch = "wasm32")))]
+ use super::convert::uri_list;
+-#[cfg(all(feature = "clipboard-system", unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
++#[cfg(all(feature = "clipboard-system", unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")))]
+ use super::convert::{FILE_LIST_BYTES, parse_gnome_copied_files, parse_uri_list};
+ #[cfg(all(feature = "clipboard-system", not(target_arch = "wasm32")))]
+ use super::offer;
+@@ -62,7 +62,7 @@ pub(crate) fn read_later_deferring_bitmaps<B: ClipboardBackend + 'static>(
+     loop {
+         let rest = &mimes[start..];
+         let Some(at) = rest.iter().position(|&mime| {
+-            matches!(mime, BITMAP | RGBA8 | RTF | SVG | PDF | PNG | EMF | EPS) || (cfg!(all(unix, not(target_os = "macos"))) && mime == URI_LIST)
++            matches!(mime, BITMAP | RGBA8 | RTF | SVG | PDF | PNG | EMF | EPS) || (cfg!(all(unix, not(any(target_os = "macos", target_os = "android")))) && mime == URI_LIST)
+         }) else {
+             return Ok(read_now(backend.read(rest, limit)?));
+         };
+@@ -311,7 +311,7 @@ impl SystemClipboard {
+     /// GNOME Files' list is read only when the URI list names no local file. On Linux and the
+     /// BSDs, at most `limit` + 1 paths are kept. `None` when neither list is on offer.
+     fn copied_files(&mut self, limit: usize) -> Result<Option<Vec<PathBuf>>, ClipboardError> {
+-        #[cfg(all(unix, not(target_os = "macos")))]
++        #[cfg(all(unix, not(any(target_os = "macos", target_os = "android"))))]
+         {
+             // The offer is read first, so a list the offer holds is read even when arboard can't
+             // open. With nothing on offer, no clipboard at all answers Unavailable, as the other
+@@ -337,7 +337,7 @@ impl SystemClipboard {
+             }
+             Ok(None)
+         }
+-        #[cfg(not(all(unix, not(target_os = "macos"))))]
++        #[cfg(not(all(unix, not(any(target_os = "macos", target_os = "android")))))]
+         {
+             self.open()?;
+             // On Windows the list is counted in its own block before any name is copied.
+@@ -350,7 +350,7 @@ impl SystemClipboard {
+ }
+ 
+ /// Whether a non-empty file list has every path locally accessible without portal retrieval.
+-#[cfg(all(feature = "clipboard-system", unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
++#[cfg(all(feature = "clipboard-system", unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")))]
+ pub(super) fn all_paths_exist(files: &[PathBuf]) -> bool {
+     !files.is_empty() && files.iter().all(|path| path.exists())
+ }
+@@ -358,7 +358,7 @@ pub(super) fn all_paths_exist(files: &[PathBuf]) -> bool {
+ /// Resolves XDG FileTransfer portal results against a parsed URI-list fallback: non-empty portal
+ /// results win, portal errors fall back to a non-empty parsed URI list, and errors without a
+ /// fallback are propagated.
+-#[cfg(all(feature = "clipboard-system", unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
++#[cfg(all(feature = "clipboard-system", unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")))]
+ pub(super) fn resolve_portal_or_fallback(
+     portal: Result<Option<Vec<PathBuf>>, ClipboardError>,
+     fallback: Option<Vec<PathBuf>>,
+@@ -512,7 +512,7 @@ impl ClipboardBackend for SystemClipboard {
+         if files.len() > limit {
+             return Err(ClipboardError::TooManyFiles { limit });
+         }
+-        #[cfg(not(all(unix, not(target_os = "macos"))))]
++        #[cfg(not(all(unix, not(any(target_os = "macos", target_os = "android")))))]
+         let files = files.into_iter().map(trim_cr).collect::<Vec<PathBuf>>();
+         Ok((!files.is_empty()).then_some(files))
+     }
+@@ -542,7 +542,7 @@ impl ClipboardBackend for SystemClipboard {
+             move |clipboard, mime| {
+                 // On Linux and the BSDs copied files are read from the offer, as `copied_files` reads
+                 // them, so a list on offer is held even when arboard can't open.
+-                if cfg!(all(unix, not(target_os = "macos"))) && mime == URI_LIST && offer::holds(&mut clipboard.offer, mime, &mut offered) {
++                if cfg!(all(unix, not(any(target_os = "macos", target_os = "android")))) && mime == URI_LIST && offer::holds(&mut clipboard.offer, mime, &mut offered) {
+                     return Ok(true);
+                 }
+                 if !offer::uses_wayland_data_device(&mut clipboard.offer) {
+diff --git a/crates/platform/src/clipboard/convert.rs b/crates/platform/src/clipboard/convert.rs
+index 4237d9ec7e326e3cbf84ee133fad55f2d7ace034..badd1c0b1d1918f3d3b224eebc0da4d84ebc2189 100644
+--- a/crates/platform/src/clipboard/convert.rs
++++ b/crates/platform/src/clipboard/convert.rs
+@@ -3,7 +3,7 @@
+ use std::path::PathBuf;
+ 
+ use super::types::ClipboardImage;
+-#[cfg(all(feature = "clipboard-system", unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
++#[cfg(all(feature = "clipboard-system", unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")))]
+ use super::types::ClipboardLimits;
+ 
+ /// The bitmap in an [`RGBA8`](super::types::RGBA8) flavor's bytes; `None` without the two-word header.
+@@ -17,7 +17,7 @@ pub(crate) fn rgba8_image(data: &[u8]) -> Option<ClipboardImage> {
+ /// The most bytes read of one list of copied files: for each of the default limit's files, a
+ /// `file://` URI of a 4 KiB path with every byte escaped as `%XX`, and its CRLF; then 16 bytes
+ /// for GNOME Files' first line.
+-#[cfg(all(feature = "clipboard-system", unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
++#[cfg(all(feature = "clipboard-system", unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")))]
+ pub(super) const FILE_LIST_BYTES: u64 = ClipboardLimits::DEFAULT.files as u64 * ("file://".len() as u64 + 3 * 4096 + 2) + 16;
+ 
+ /// The local files a `text/uri-list` names, in order ([`file_uri_path`]). Each line holds one URI
+@@ -132,7 +132,7 @@ pub(crate) fn uri_list(files: &[PathBuf], windows: bool) -> String {
+     list
+ }
+ 
+-#[cfg(all(feature = "clipboard-system", not(target_arch = "wasm32"), not(all(unix, not(target_os = "macos")))))]
++#[cfg(all(feature = "clipboard-system", not(target_arch = "wasm32"), not(all(unix, not(any(target_os = "macos", target_os = "android"))))))]
+ pub(super) fn trim_cr(path: PathBuf) -> PathBuf {
+     match path.to_str() {
+         Some(text) if text.ends_with('\r') => PathBuf::from(text.trim_end_matches('\r')),
+@@ -228,7 +228,7 @@ mod tests {
+ 
+     // The limit's count of the longest paths (4,095 bytes), every byte that may be escaped written
+     // as `%XX`, fits in the bytes a file-list read takes.
+-    #[cfg(all(feature = "clipboard-system", unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
++    #[cfg(all(feature = "clipboard-system", unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")))]
+     #[test]
+     fn the_file_list_read_holds_the_limit_of_escaped_longest_paths() {
+         let path = format!("/{}{}", format!("{}/", " ".repeat(254)).repeat(16), " ".repeat(14));
+diff --git a/crates/platform/src/clipboard/offer/mod.rs b/crates/platform/src/clipboard/offer/mod.rs
+index df8874f3cf12b8115190e32a5007b8fc316da90d..e76936eafcd7f6759131b0d1e160d0b9e1c95307 100644
+--- a/crates/platform/src/clipboard/offer/mod.rs
++++ b/crates/platform/src/clipboard/offer/mod.rs
+@@ -14,18 +14,23 @@ mod macos;
+ mod pasteboard;
+ #[cfg(test)]
+ mod tests;
+-#[cfg(all(unix, not(target_os = "macos")))]
++#[cfg(all(unix, not(any(target_os = "macos", target_os = "android"))))]
+ mod unix;
+ #[cfg(windows)]
+ mod windows;
+ 
+ #[cfg(target_os = "macos")]
+ use self::macos as platform;
+-#[cfg(all(unix, not(target_os = "macos")))]
++#[cfg(all(unix, not(any(target_os = "macos", target_os = "android"))))]
+ use self::unix as platform;
+ #[cfg(windows)]
+ use self::windows as platform;
+ 
++#[cfg(target_os = "android")]
++mod android;
++#[cfg(target_os = "android")]
++use self::android as platform;
++
+ use std::borrow::Cow;
+ 
+ use super::backend::{Decode, system_error};
+@@ -52,19 +57,19 @@ impl Offer {
+     /// Marks this offer as running off the UI thread (for `try_read_later`), allowing longer
+     /// incremental X11 reads.
+     pub(super) fn set_deferred(&mut self, deferred: bool) {
+-        #[cfg(all(unix, not(target_os = "macos")))]
++        #[cfg(all(unix, not(any(target_os = "macos", target_os = "android"))))]
+         self.state.set_deferred(deferred);
+-        #[cfg(not(all(unix, not(target_os = "macos"))))]
++        #[cfg(not(all(unix, not(any(target_os = "macos", target_os = "android")))))]
+         let _ = deferred;
+     }
+ 
+     pub(super) fn begin_read(&mut self) {
+-        #[cfg(all(unix, not(target_os = "macos")))]
++        #[cfg(all(unix, not(any(target_os = "macos", target_os = "android"))))]
+         self.state.begin_read();
+     }
+ 
+     pub(super) fn end_read(&mut self) {
+-        #[cfg(all(unix, not(target_os = "macos")))]
++        #[cfg(all(unix, not(any(target_os = "macos", target_os = "android"))))]
+         self.state.end_read();
+     }
+ 
+@@ -72,9 +77,9 @@ impl Offer {
+     where
+         D: raw_window_handle::HasDisplayHandle + Send + Sync + 'static,
+     {
+-        #[cfg(all(unix, not(target_os = "macos")))]
++        #[cfg(all(unix, not(any(target_os = "macos", target_os = "android"))))]
+         self.state.attach_wayland_display(display);
+-        #[cfg(not(all(unix, not(target_os = "macos"))))]
++        #[cfg(not(all(unix, not(any(target_os = "macos", target_os = "android")))))]
+         let _ = display;
+     }
+ 
+@@ -253,21 +258,21 @@ pub(super) fn write(
+         return Ok(WrittenOffer { index: 0, image_signature: None });
+     }
+     let plan = Plan::new(flavors, decode);
+-    #[cfg(all(unix, not(target_os = "macos")))]
++    #[cfg(all(unix, not(any(target_os = "macos", target_os = "android"))))]
+     let index = {
+         let _ = owner;
+         platform::write_arboard(handle, &mut offer.state, &plan)?
+     };
+-    #[cfg(not(all(unix, not(target_os = "macos"))))]
++    #[cfg(not(all(unix, not(any(target_os = "macos", target_os = "android")))))]
+     let index = platform::write(handle, &mut offer.state, &plan, owner)?;
+     Ok(WrittenOffer { index, image_signature: picture_signature(&plan) })
+ }
+ 
+ /// Whether the regular Wayland `wl_data_device` backend is active on this offer.
+ pub(super) fn uses_wayland_data_device(offer: &mut Offer) -> bool {
+-    #[cfg(all(unix, not(target_os = "macos")))]
++    #[cfg(all(unix, not(any(target_os = "macos", target_os = "android"))))]
+     return platform::uses_data_device(&mut offer.state);
+-    #[cfg(not(all(unix, not(target_os = "macos"))))]
++    #[cfg(not(all(unix, not(any(target_os = "macos", target_os = "android")))))]
+     {
+         let _ = offer;
+         false
+@@ -282,7 +287,7 @@ pub(super) fn try_wayland_write(
+     decode: Option<&Decode>,
+     owner: &[u8],
+ ) -> Option<Result<WrittenOffer, ClipboardError>> {
+-    #[cfg(all(unix, not(target_os = "macos")))]
++    #[cfg(all(unix, not(any(target_os = "macos", target_os = "android"))))]
+     {
+         if flavors.is_empty() {
+             if let Some(result) = platform::clear_wayland_data_device(&mut offer.state) {
+@@ -296,7 +301,7 @@ pub(super) fn try_wayland_write(
+         platform::try_wayland_write(&mut offer.state, &plan, owner)
+             .map(|result| result.map(|index| WrittenOffer { index, image_signature: signature }))
+     }
+-    #[cfg(not(all(unix, not(target_os = "macos"))))]
++    #[cfg(not(all(unix, not(any(target_os = "macos", target_os = "android")))))]
+     {
+         let _ = (offer, flavors, decode, owner);
+         None
+@@ -305,9 +310,9 @@ pub(super) fn try_wayland_write(
+ 
+ /// Reads plain text from the Wayland `wl_data_device` backend when active (`None` otherwise).
+ pub(super) fn read_wayland_text(offer: &mut Offer, limit: u64) -> Option<Result<Option<String>, ClipboardError>> {
+-    #[cfg(all(unix, not(target_os = "macos")))]
++    #[cfg(all(unix, not(any(target_os = "macos", target_os = "android"))))]
+     return platform::read_wayland_text(&mut offer.state, limit);
+-    #[cfg(not(all(unix, not(target_os = "macos"))))]
++    #[cfg(not(all(unix, not(any(target_os = "macos", target_os = "android")))))]
+     {
+         let _ = (offer, limit);
+         None
+@@ -316,9 +321,9 @@ pub(super) fn read_wayland_text(offer: &mut Offer, limit: u64) -> Option<Result<
+ 
+ /// Reads HTML from the Wayland `wl_data_device` backend when active (`None` otherwise).
+ pub(super) fn read_wayland_html(offer: &mut Offer, limit: u64) -> Option<Result<Option<String>, ClipboardError>> {
+-    #[cfg(all(unix, not(target_os = "macos")))]
++    #[cfg(all(unix, not(any(target_os = "macos", target_os = "android"))))]
+     return platform::read_wayland_html(&mut offer.state, limit);
+-    #[cfg(not(all(unix, not(target_os = "macos"))))]
++    #[cfg(not(all(unix, not(any(target_os = "macos", target_os = "android")))))]
+     {
+         let _ = (offer, limit);
+         None
+@@ -327,9 +332,9 @@ pub(super) fn read_wayland_html(offer: &mut Offer, limit: u64) -> Option<Result<
+ 
+ /// Reads a bitmap from the Wayland `wl_data_device` backend when active (`None` otherwise).
+ pub(super) fn read_wayland_image(offer: &mut Offer, limit: u64) -> Option<Result<Option<ClipboardImage>, ClipboardError>> {
+-    #[cfg(all(unix, not(target_os = "macos")))]
++    #[cfg(all(unix, not(any(target_os = "macos", target_os = "android"))))]
+     return platform::read_wayland_image(&mut offer.state, limit);
+-    #[cfg(not(all(unix, not(target_os = "macos"))))]
++    #[cfg(not(all(unix, not(any(target_os = "macos", target_os = "android")))))]
+     {
+         let _ = (offer, limit);
+         None
+@@ -383,7 +388,7 @@ pub(super) fn read_image(offer: &mut Offer, limit: u64) -> Option<Result<Option<
+ /// copied: `TooManyFiles` past `limit` files and `TooLarge` for a block of more than `MAX_FILE_LIST_BYTES` (64 MiB)
+ /// (Windows). `None`
+ /// where arboard reads the list.
+-#[cfg(not(all(unix, not(target_os = "macos"))))]
++#[cfg(not(all(unix, not(any(target_os = "macos", target_os = "android")))))]
+ pub(super) fn read_files(offer: &mut Offer, limit: usize) -> Option<Result<Option<Vec<std::path::PathBuf>>, ClipboardError>> {
+     #[cfg(windows)]
+     return Some(platform::files(&mut offer.state, limit));
+@@ -497,19 +502,19 @@ fn drop_files_within(block: &[u8], limit: usize) -> Option<bool> {
+     None
+ }
+ 
+-#[cfg(all(unix, not(target_os = "macos")))]
++#[cfg(all(unix, not(any(target_os = "macos", target_os = "android"))))]
+ pub(super) fn read_uri_list(offer: &mut Offer, limit: u64) -> Result<Option<Vec<u8>>, ClipboardError> {
+     platform::file_list(&mut offer.state, URI_LIST, limit)
+ }
+ 
+ /// The bytes of GNOME Files' list of copied files, at most `limit` of them.
+-#[cfg(all(unix, not(target_os = "macos")))]
++#[cfg(all(unix, not(any(target_os = "macos", target_os = "android"))))]
+ pub(super) fn read_gnome_copied_files(offer: &mut Offer, limit: u64) -> Result<Option<Vec<u8>>, ClipboardError> {
+     platform::file_list(&mut offer.state, super::types::GNOME_COPIED_FILES, limit)
+ }
+ 
+ /// Files granted via XDG `org.freedesktop.portal.FileTransfer` (`application/vnd.portal.filetransfer`).
+-#[cfg(all(unix, not(target_os = "macos")))]
++#[cfg(all(unix, not(any(target_os = "macos", target_os = "android"))))]
+ pub(super) fn read_portal_files(offer: &mut Offer, limit: usize) -> Result<Option<Vec<std::path::PathBuf>>, ClipboardError> {
+     platform::read_portal_files(&mut offer.state, limit)
+ }
+@@ -519,9 +524,9 @@ pub(super) fn formats(offer: &mut Offer) -> Vec<String> {
+     platform::formats(&mut offer.state)
+ }
+ 
+-#[cfg(all(unix, not(target_os = "macos")))]
++#[cfg(all(unix, not(any(target_os = "macos", target_os = "android"))))]
+ pub(super) type Offered = unix::Offered;
+-#[cfg(any(windows, target_os = "macos"))]
++#[cfg(any(windows, target_os = "macos", target_os = "android"))]
+ pub(super) type Offered = Vec<String>;
+ 
+ /// Whether the offer holds one of `mimes`, each looked up as [`holds`] does. This is the paste
+@@ -529,13 +534,13 @@ pub(super) type Offered = Vec<String>;
+ pub(super) fn has(offer: &mut Offer, mimes: &[&str]) -> bool {
+     let mut offered = None;
+     mimes.iter().any(|&mime| {
+-        #[cfg(all(unix, not(target_os = "macos")))]
++        #[cfg(all(unix, not(any(target_os = "macos", target_os = "android"))))]
+         let encoded = platform::probe_holds_encoded(&mut offer.state, mime);
+-        #[cfg(any(windows, target_os = "macos"))]
++        #[cfg(any(windows, target_os = "macos", target_os = "android"))]
+         let encoded = platform::holds_encoded(&mut offer.state, mime);
+-        #[cfg(all(unix, not(target_os = "macos")))]
++        #[cfg(all(unix, not(any(target_os = "macos", target_os = "android"))))]
+         let formats = || platform::probe_offered(&mut offer.state);
+-        #[cfg(any(windows, target_os = "macos"))]
++        #[cfg(any(windows, target_os = "macos", target_os = "android"))]
+         let formats = || platform::formats(&mut offer.state);
+         held_offered(mime, encoded, &mut offered, formats)
+     })
+@@ -547,9 +552,9 @@ pub(super) fn has(offer: &mut Offer, mimes: &[&str]) -> bool {
+ /// is asked once and kept in `offered` for the next lookup.
+ pub(super) fn holds(offer: &mut Offer, mime: &str, offered: &mut Option<Offered>) -> bool {
+     let encoded = platform::holds_encoded(&mut offer.state, mime);
+-    #[cfg(all(unix, not(target_os = "macos")))]
++    #[cfg(all(unix, not(any(target_os = "macos", target_os = "android"))))]
+     let formats = || platform::offered(&mut offer.state);
+-    #[cfg(any(windows, target_os = "macos"))]
++    #[cfg(any(windows, target_os = "macos", target_os = "android"))]
+     let formats = || platform::formats(&mut offer.state);
+     held_offered(mime, encoded, offered, formats)
+ }
+@@ -563,9 +568,9 @@ fn held_with<T>(encoded: Option<bool>, offered: &mut Option<T>, formats: impl Fn
+ 
+ fn held_offered(mime: &str, encoded: Option<bool>, offered: &mut Option<Offered>, formats: impl FnOnce() -> Offered) -> bool {
+     held_with(encoded, offered, formats, |cached| {
+-        #[cfg(all(unix, not(target_os = "macos")))]
++        #[cfg(all(unix, not(any(target_os = "macos", target_os = "android"))))]
+         return unix::offered_has(&cached.formats, mime, cached.data_device);
+-        #[cfg(any(windows, target_os = "macos"))]
++        #[cfg(any(windows, target_os = "macos", target_os = "android"))]
+         return named_has(cached, mime);
+     })
+ }
+@@ -575,9 +580,9 @@ fn held_offered(mime: &str, encoded: Option<bool>, offered: &mut Option<Offered>
+ #[cfg(test)]
+ fn held(mime: &str, encoded: Option<bool>, offered: &mut Option<Vec<String>>, formats: impl FnOnce() -> Vec<String>) -> bool {
+     held_with(encoded, offered, formats, |cached| {
+-        #[cfg(all(unix, not(target_os = "macos")))]
++        #[cfg(all(unix, not(any(target_os = "macos", target_os = "android"))))]
+         return unix::offered_has(cached, mime, false);
+-        #[cfg(any(windows, target_os = "macos"))]
++        #[cfg(any(windows, target_os = "macos", target_os = "android"))]
+         return named_has(cached, mime);
+     })
+ }
+@@ -589,7 +594,7 @@ pub(super) fn owns(offer: &mut Offer, owner: &[u8]) -> Option<bool> {
+ 
+ /// Whether `offered`, as Windows and macOS `formats` name the standard formats (by the MIME
+ /// type each is read as), holds `mime`. Any bitmap is listed as `image/png`.
+-#[cfg(any(windows, target_os = "macos"))]
++#[cfg(any(windows, target_os = "macos", target_os = "android"))]
+ fn named_has(offered: &[String], mime: &str) -> bool {
+     use super::types::BITMAP;
+     let mime = match mime {
+diff --git a/crates/platform/src/clipboard/offer/tests.rs b/crates/platform/src/clipboard/offer/tests.rs
+index eba68c4e3dd0e43ffd5f60704edde0db622b2acd..c521c4a9e55cfc502e97b2e81418159279aa875a 100644
+--- a/crates/platform/src/clipboard/offer/tests.rs
++++ b/crates/platform/src/clipboard/offer/tests.rs
+@@ -29,7 +29,7 @@ fn cf_html_offsets_delimit_the_fragment_bytes() {
+ }
+ 
+ /// Ported from WordCraft (#7317). When multiple RTF targets are offered, text/rtf is preferred over application/rtf and text/richtext.
+-#[cfg(all(unix, not(target_os = "macos")))]
++#[cfg(all(unix, not(any(target_os = "macos", target_os = "android"))))]
+ #[test]
+ fn rtf_target_prefers_text_rtf() {
+     use super::unix::rtf_target;
+@@ -186,7 +186,7 @@ fn a_read_changed_on_every_attempt_is_busy() {
+ 
+ // SVG, PDF and the encoded PNG on offer are found by their MIME types on Linux and the BSDs, as
+ // a read takes them.
+-#[cfg(all(unix, not(target_os = "macos")))]
++#[cfg(all(unix, not(any(target_os = "macos", target_os = "android"))))]
+ #[test]
+ fn svg_and_pdf_are_found_on_offer() {
+     use super::unix::offered_has;
+@@ -202,7 +202,7 @@ fn svg_and_pdf_are_found_on_offer() {
+ 
+ // EMF and EPS on offer are found by their MIME types on Linux and the BSDs, as the read that takes them finds them, so
+ // a deferred read picks them.
+-#[cfg(all(unix, not(target_os = "macos")))]
++#[cfg(all(unix, not(any(target_os = "macos", target_os = "android"))))]
+ #[test]
+ fn emf_and_eps_are_found_on_offer() {
+     use super::unix::offered_has;
+@@ -215,7 +215,7 @@ fn emf_and_eps_are_found_on_offer() {
+ }
+ 
+ // Files copied in GNOME Files, offered under its own type alone, count as copied files.
+-#[cfg(all(unix, not(target_os = "macos")))]
++#[cfg(all(unix, not(any(target_os = "macos", target_os = "android"))))]
+ #[test]
+ fn a_gnome_file_list_alone_is_found_as_copied_files() {
+     use super::unix::offered_has;
+@@ -229,7 +229,7 @@ fn a_gnome_file_list_alone_is_found_as_copied_files() {
+ 
+ // On X11 a file list past the targets read is still requested and counts as held when the owner's
+ // reply was cut; a whole reply that does not name it, even one of exactly 128 names, is not.
+-#[cfg(all(unix, not(target_os = "macos")))]
++#[cfg(all(unix, not(any(target_os = "macos", target_os = "android"))))]
+ #[test]
+ fn an_x11_file_list_past_the_targets_read_is_still_requested() {
+     use super::unix::{x11_file_list_target, x11_may_hold_file_list};
+@@ -247,7 +247,7 @@ fn an_x11_file_list_past_the_targets_read_is_still_requested() {
+ 
+ // A Wayland offer keeps the file-list types it lists past the first 128 types, and a long offer
+ // that lists none gains none.
+-#[cfg(all(unix, not(target_os = "macos")))]
++#[cfg(all(unix, not(any(target_os = "macos", target_os = "android"))))]
+ #[test]
+ fn a_wayland_file_list_past_the_types_kept_is_still_found() {
+     use super::unix::{limit_types, offered_has, offered_name};
+@@ -265,7 +265,7 @@ fn a_wayland_file_list_past_the_types_kept_is_still_found() {
+ }
+ 
+ // A read finds the name an offer lists in any letter case, as discovery does, and reads it by the source's spelling.
+-#[cfg(all(unix, not(target_os = "macos")))]
++#[cfg(all(unix, not(any(target_os = "macos", target_os = "android"))))]
+ #[test]
+ fn a_read_finds_the_offered_spelling_of_a_type() {
+     use super::unix::{offered_has, offered_name};
+@@ -283,7 +283,7 @@ fn a_read_finds_the_offered_spelling_of_a_type() {
+ // A Wayland copy of a bitmap given as pixels only still offers its SVG and PDF: the pixels go on
+ // offer as a whole PNG, beside the SVG, the PDF and the owner marker. A PNG the caller gave is
+ // offered as given.
+-#[cfg(all(unix, not(target_os = "macos")))]
++#[cfg(all(unix, not(any(target_os = "macos", target_os = "android"))))]
+ #[test]
+ fn a_wayland_bitmap_from_pixels_keeps_its_svg_and_pdf() {
+     use super::Plan;
+@@ -310,7 +310,7 @@ fn a_wayland_bitmap_from_pixels_keeps_its_svg_and_pdf() {
+ 
+ // An X11 transfer sent in pieces (INCR) is read until its empty piece, and a piece that would take
+ // the bytes past the cap, counting what is left of it unread, ends the read as too large.
+-#[cfg(all(unix, not(target_os = "macos")))]
++#[cfg(all(unix, not(any(target_os = "macos", target_os = "android"))))]
+ #[test]
+ fn pieces_add_up_to_the_cap() {
+     use super::unix::{Piece, add_piece};
+@@ -328,7 +328,7 @@ fn pieces_add_up_to_the_cap() {
+ // Synchronous X11 INCR reads cap the total transfer wait at a short duration so a slow but steady
+ // owner cannot stall the UI thread for 30 s, while deferred (`try_read_later`) offers keep the full
+ // 30 s budget.
+-#[cfg(all(unix, not(target_os = "macos")))]
++#[cfg(all(unix, not(any(target_os = "macos", target_os = "android"))))]
+ #[test]
+ fn synchronous_incr_wait_is_capped_shorter_than_deferred() {
+     use std::time::Duration;
+@@ -379,7 +379,7 @@ fn eps_on_offer_is_available_on_every_platform() {
+ 
+ // A Wayland offer serves the copy's text under every plain-text name, never its HTML or SVG
+ // markup, and a picture with SVG but no text offers no plain text at all.
+-#[cfg(all(unix, not(target_os = "macos")))]
++#[cfg(all(unix, not(any(target_os = "macos", target_os = "android"))))]
+ #[test]
+ fn a_wayland_offer_serves_plain_text_from_the_text_only() {
+     use super::Plan;
+@@ -407,7 +407,7 @@ fn a_wayland_offer_serves_plain_text_from_the_text_only() {
+ // A Wayland picture copy with RTF or MathML but no text or HTML does not offer RTF or MathML and
+ // must not serve their raw markup under the plain-text names, while a non-picture copy with RTF
+ // or MathML still falls back to it.
+-#[cfg(all(unix, not(target_os = "macos")))]
++#[cfg(all(unix, not(any(target_os = "macos", target_os = "android"))))]
+ #[test]
+ fn a_wayland_picture_with_rtf_or_mathml_offers_no_plain_text() {
+     use super::Plan;
+@@ -439,7 +439,7 @@ fn a_wayland_picture_with_rtf_or_mathml_offers_no_plain_text() {
+ 
+ /// Ported from WordCraft (#7317). An X11 property read is taken only when it came whole and within the cap: over the
+ /// cap, or with bytes still left to read, it is refused rather than pasted truncated.
+-#[cfg(all(unix, not(target_os = "macos")))]
++#[cfg(all(unix, not(any(target_os = "macos", target_os = "android"))))]
+ #[test]
+ fn property_reads_must_be_whole_and_capped() {
+     use super::unix::complete;
+@@ -653,7 +653,7 @@ fn macos_reads_eps_under_its_pasteboard_type() {
+     assert_eq!(pasteboard_type(SVG), Some("public.svg-image"));
+ }
+ 
+-#[cfg(all(unix, not(target_os = "macos")))]
++#[cfg(all(unix, not(any(target_os = "macos", target_os = "android"))))]
+ #[test]
+ fn portal_key_validation_and_wayland_file_offer_and_limits() {
+     use super::Plan;
+@@ -767,7 +767,7 @@ fn wayland_html_bom_and_image_decoding_respect_limits() {
+     );
+ }
+ 
+-#[cfg(all(unix, not(target_os = "macos")))]
++#[cfg(all(unix, not(any(target_os = "macos", target_os = "android"))))]
+ #[test]
+ fn encoded_and_rtf_reads_list_the_offer_once() {
+     use super::unix::{Offered, offered_name, read_offered_with, rtf_target};
+diff --git a/crates/platform/src/clipboard_tests.rs b/crates/platform/src/clipboard_tests.rs
+index f94cf28cd9dd712d126e985dcde8cc5231597cba..90b33ab7e11fa121aaaaec5aef00ce670a423ced 100644
+--- a/crates/platform/src/clipboard_tests.rs
++++ b/crates/platform/src/clipboard_tests.rs
+@@ -242,7 +242,7 @@ fn a_later_read_leaves_rtf_to_the_closure() {
+     assert_eq!(clipboard.encoded_reads.load(std::sync::atomic::Ordering::SeqCst), 1);
+ }
+ 
+-#[cfg(all(unix, not(target_os = "macos")))]
++#[cfg(all(unix, not(any(target_os = "macos", target_os = "android"))))]
+ #[test]
+ fn a_later_read_leaves_uri_list_transfers_to_the_closure() {
+     let files = Flavor::new(URI_LIST, b"file:///a%0D\r\n".to_vec());
+@@ -412,7 +412,7 @@ fn a_gnome_list_reads_as_files_and_a_long_list_is_too_large() {
+ }
+ 
+ // With no display to reach, a read of copied files answers Unavailable, as other reads do, not nothing.
+-#[cfg(all(feature = "clipboard-system", unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
++#[cfg(all(feature = "clipboard-system", unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")))]
+ #[test]
+ fn copied_files_without_a_display_are_unavailable() {
+     if std::env::var_os("DISPLAY").is_some() || std::env::var_os("WAYLAND_DISPLAY").is_some() {
+diff --git a/crates/platform/src/lib.rs b/crates/platform/src/lib.rs
+index 45256ff42e444dc393b3f97bcbe30b287da3e9ff..54ccb549378b959592605f11c10a2a5e96c8c237 100644
+--- a/crates/platform/src/lib.rs
++++ b/crates/platform/src/lib.rs
+@@ -52,7 +52,7 @@ mod pick_budget;
+ mod pick_budget_tests;
+ #[cfg(feature = "pointer")]
+ pub mod pointer;
+-#[cfg(all(feature = "appearance", unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
++#[cfg(all(feature = "appearance", unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")))]
+ mod process;
+ #[cfg(feature = "screen")]
+ pub mod screen;
+diff --git a/crates/platform/src/screen.rs b/crates/platform/src/screen.rs
+index b2483afa7bfa05fa75a3d0d410e4497255b16f5b..604942902567d7fc207d3bf4710e22420f3cf713 100644
+--- a/crates/platform/src/screen.rs
++++ b/crates/platform/src/screen.rs
+@@ -130,24 +130,24 @@ fn spawn(wake: Wake, job: impl FnOnce(&AtomicBool) -> Result<Capture, ScreenErro
+     CaptureHandle { stop, result: rx }
+ }
+ 
+-#[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
++#[cfg(all(unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")))]
+ fn run(stop: &AtomicBool, scale: f32) -> Result<Capture, ScreenError> {
+     backend::capture(stop, scale)
+ }
+ 
+-#[cfg(not(any(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")), target_arch = "wasm32")))]
++#[cfg(not(any(all(unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")), target_arch = "wasm32")))]
+ fn run(stop: &AtomicBool, _scale: f32) -> Result<Capture, ScreenError> {
+     backend::capture(stop).map(Capture::Images)
+ }
+ 
+ /// The scale a monitor image gets: the app's native pixels per point, or 1 when it has none.
+-#[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
++#[cfg(all(unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")))]
+ fn usable_scale(scale: f32) -> f32 {
+     if scale.is_finite() && scale > 0.0 { scale } else { 1.0 }
+ }
+ 
+ /// The portal's `PickColor` answer as sRGB, `Failed` when a channel is outside 0 to 1.
+-#[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
++#[cfg(all(unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")))]
+ fn picked_color(rgb: [f64; 3]) -> Result<Capture, ScreenError> {
+     if rgb.iter().any(|v| !v.is_finite() || !(0.0..=1.0).contains(v)) {
+         return Err(ScreenError::Failed("the desktop color picker returned an invalid color".into()));
+@@ -168,7 +168,7 @@ fn eyedropper_color(hex: &str) -> Option<[f32; 3]> {
+ }
+ 
+ /// The colour in the portal's `PickColor` answer, a `(ddd)` structure; `None` for a value of another shape.
+-#[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
++#[cfg(all(unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")))]
+ fn portal_color(value: &zbus::zvariant::Value<'_>) -> Option<[f64; 3]> {
+     use zbus::zvariant::Value;
+     match value {
+@@ -184,11 +184,11 @@ fn portal_color(value: &zbus::zvariant::Value<'_>) -> Option<[f64; 3]> {
+ pub const MAX_PIXELS: usize = 64 * 1024 * 1024;
+ 
+ /// The most monitors one capture covers.
+-#[cfg(any(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")), target_os = "macos", windows))]
++#[cfg(any(all(unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")), target_os = "macos", windows))]
+ const MAX_MONITORS: usize = 16;
+ 
+ /// Pixel count of a `width` x `height` image, within `1..=MAX_PIXELS`.
+-#[cfg(any(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")), target_os = "macos", windows, test))]
++#[cfg(any(all(unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")), target_os = "macos", windows, test))]
+ fn pixel_count(width: usize, height: usize) -> Result<usize, ScreenError> {
+     width
+         .checked_mul(height)
+@@ -197,7 +197,7 @@ fn pixel_count(width: usize, height: usize) -> Result<usize, ScreenError> {
+ }
+ 
+ /// Adds one image's pixels to the running total of a capture; the sum stays within `MAX_PIXELS`.
+-#[cfg(any(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")), target_os = "macos", windows))]
++#[cfg(any(all(unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")), target_os = "macos", windows))]
+ fn add_to_budget(total: usize, width: usize, height: usize) -> Result<usize, ScreenError> {
+     total
+         .checked_add(pixel_count(width, height)?)
+@@ -254,7 +254,7 @@ fn unpack_rgba(
+     Ok(out)
+ }
+ 
+-#[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
++#[cfg(all(unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")))]
+ mod backend {
+     use super::{
+         Arc, AtomicBool, Capture, MAX_MONITORS, Ordering, ScreenError, ScreenImage, add_to_budget, picked_color, pixel_count, portal_color,
+@@ -727,7 +727,12 @@ mod web {
+     }
+ }
+ 
+-#[cfg(not(any(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")), target_os = "macos", windows, target_arch = "wasm32")))]
++#[cfg(not(any(
++    all(unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")),
++    target_os = "macos",
++    windows,
++    target_arch = "wasm32"
++)))]
+ mod backend {
+     use super::{AtomicBool, ScreenError, ScreenImage};
+ 
+@@ -769,7 +774,7 @@ mod tests {
+ 
+     /// A `color` of another shape than `(ddd)` (a structure with fewer, other or more fields, a string, an array)
+     /// gives no colour; a `(ddd)` value gives its channels.
+-    #[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
++    #[cfg(all(unix, not(any(target_os = "macos", target_os = "android")), not(target_arch = "wasm32")))]
+     #[test]
+     fn a_color_of_another_shape_is_not_read() {
+         use zbus::zvariant::Value;
+diff --git a/crates/text/src/ui/character/paragraph_dialog.rs b/crates/text/src/ui/character/paragraph_dialog.rs
+index 1c9a466e7db11aed96188a3c1c98dfcf381363b3..e4cffb9face7ebb35ff6f5e3200f68dcc7ce3c34 100644
+--- a/crates/text/src/ui/character/paragraph_dialog.rs
++++ b/crates/text/src/ui/character/paragraph_dialog.rs
+@@ -18,10 +18,11 @@ use std::cell::Cell;
+ use crate::ui::length::{DocUnit, length_field, shown};
+ use craft_behavior::{Axis, EditEvent, Metrics, Mixed, NumberCodec, SelectionChange, keyed};
+ use craft_theme::variant::Tone;
++use craft_ui::buttons::Button;
+ use craft_ui::choice::{Checkbox, Radio, RadioGroup};
+ use craft_ui::contract::{
+-    Bind, CollectionEvent, Common, Component, Cx, Entry, FieldLayout, MeasureCx, PaintUi, Props as _, Role, Show as _, ShowCollection as _,
+-    ShowContainer as _, SideLabel,
++    Bind, CollectionEvent, Common, Component, Cx, Entry, FieldLayout, LabelScheme, MeasureCx, PaintUi, Props as _, Role, Show as _,
++    ShowCollection as _, ShowContainer as _, SideLabel, Sizing,
+ };
+ use craft_ui::dialog::{
+     ButtonPlace, Dialog, DialogId, DialogResult, DialogStack, HeldAnswer, HeldOk, StackDialog, dialog_id, serde_fields, set_serde_field,
+@@ -31,7 +32,7 @@ use craft_ui::form::{Field, FieldGroup, Help};
+ use craft_ui::layout_components::Stack;
+ use craft_ui::pickers::Select;
+ use craft_ui::primitives::TextRun;
+-use craft_ui::runtime::env::{Env, Label, UnitKind, Units};
++use craft_ui::runtime::env::{Env, Label, UnitKind, Units, with_env};
+ use craft_ui::runtime::words::CommonWords;
+ use craft_ui::sections::{DialogRole, FooterButton, GroupBox};
+ use craft_ui::style::{ComponentStyle, Corners, StyleColor, StyleCx, SurfaceKind, TypeRole};
+@@ -613,7 +614,7 @@ impl ParagraphDialog {
+         let (low, high) = self.bounds(row);
+         let enabled = self.enabled(row);
+         let shown = self.value(row).map_or(Mixed::Mixed, |value| Mixed::Same(Some(f64::from(value))));
+-        let mut field = Field::new(caption.clone());
++        let mut field = paragraph_field(ui, caption.clone());
+         if self.out_of_range().contains(&row) {
+             field = field.help(Help::Status(Tone::Bad, self.message(scope, row, caption.as_str()).into()));
+         }
+@@ -775,7 +776,7 @@ impl ParagraphDialog {
+             .map(|(value, text)| Entry::new(value, text.clone()))
+             .collect();
+         let current = self.format.align.map_or(Mixed::Mixed, Mixed::Same);
+-        let picked = Field::new(words.alignment.clone())
++        let picked = paragraph_field(ui, words.alignment.clone())
+             .show(ui, |ui, _| Select::new(words.alignment.clone(), Bind::given(current), &entries).show(ui).value().copied())
+             .inner
+             .flatten();
+@@ -800,7 +801,7 @@ impl ParagraphDialog {
+             Entry::new(SpecialIndent::Hanging, words.hanging.clone()),
+         ];
+         let current = self.format.special.map_or(Mixed::Mixed, Mixed::Same);
+-        let picked = Field::new(words.special.clone())
++        let picked = paragraph_field(ui, words.special.clone())
+             .show(ui, |ui, _| Select::new(words.special.clone(), Bind::given(current), &entries).show(ui).value().copied())
+             .inner
+             .flatten();
+@@ -834,7 +835,7 @@ impl ParagraphDialog {
+             entries.push(Entry::new(LinePreset::AtLeast, words.at_least.clone()));
+         }
+         entries.push(Entry::new(LinePreset::Exactly, words.exactly.clone()));
+-        let picked = Field::new(words.line_spacing.clone())
++        let picked = paragraph_field(ui, words.line_spacing.clone())
+             .show(ui, |ui, _| {
+                 Select::new(words.line_spacing.clone(), Bind::given(current.map_or(Mixed::Mixed, Mixed::Same)), &entries).show(ui).value().copied()
+             })
+@@ -861,7 +862,29 @@ impl ParagraphDialog {
+ /// `Some`. Returns the click's value.
+ fn check(ui: &mut Ui, label: &Label, value: Option<bool>) -> Option<bool> {
+     let shown = value.map_or(Mixed::Mixed, Mixed::Same);
+-    Checkbox::new(Bind::given(shown)).label(label.clone()).show(ui).value().copied()
++    let show = |ui: &mut Ui| Checkbox::new(Bind::given(shown)).label(label.clone()).show(ui).value().copied();
++    if narrow_paragraph(ui) {
++        // A phone's checkbox needs the whole row, not the form's empty label
++        // column. Keep its existing label, binding and keyboard interaction.
++        with_env(
++            ui,
++            |env| {
++                env.values.set(LabelScheme::Inspector);
++            },
++            show,
++        )
++    } else {
++        show(ui)
++    }
++}
++
++fn narrow_paragraph(ui: &Ui) -> bool {
++    let room = ui.ctx().content_rect();
++    room.width() < 600.0 || room.height() < 480.0
++}
++
++fn paragraph_field(ui: &Ui, label: Label) -> Field<'static> {
++    Field::new(label).layout(if narrow_paragraph(ui) { FieldLayout::Above } else { FieldLayout::Beside })
+ }
+ 
+ /// [`check`] writing a click into `slot`.
+@@ -933,13 +956,17 @@ impl StackDialog for ParagraphDialog {
+         let waiting = self.held.is_waiting();
+         let refused = self.held.refusal().map(|(reason, answer)| (reason.clone(), answer.format.clone()));
+         let unchanged = Cell::new(true);
+-        let buttons = [
++        let narrow = narrow_paragraph(ui);
++        let tabs_requested = Cell::new(false);
++        let mut buttons = vec![
+             FooterButton::new(common.ok.clone(), DialogRole::Accept).stays_open(self.hold),
+             FooterButton::new(common.cancel.clone(), DialogRole::Cancel),
+-            FooterButton::new(words.tabs.clone(), DialogRole::Other).stays_open(self.hold),
+         ];
++        if !narrow {
++            buttons.push(FooterButton::new(words.tabs.clone(), DialogRole::Other).stays_open(self.hold));
++        }
+         let shown = Dialog::new(words.title.clone())
+-            .button_place(ButtonPlace::Side)
++            .button_place(if narrow { ButtonPlace::Foot } else { ButtonPlace::Side })
+             .buttons(buttons)
+             .settle_buttons(|_, buttons| {
+                 for (at, button) in buttons.iter_mut().enumerate() {
+@@ -950,6 +977,13 @@ impl StackDialog for ParagraphDialog {
+             })
+             .refusal(|| refused.as_ref().filter(|_| unchanged.get()).map(|(reason, _)| reason.clone()))
+             .show(ui, |ui, _| {
++                if narrow {
++                    // Three fixed-width footer buttons crowd a small phone.
++                    // Keep Cancel/OK fixed and Tabs at the start of the scrolling
++                    // body, without reserving a column beside every field.
++                    let response = Button::new(words.tabs.clone()).enabled(valid.get() && !waiting).sizing(Sizing::FillWidth).show(ui);
++                    tabs_requested.set(response.clicked());
++                }
+                 self.body(ui, &scope, &valid);
+                 if let Some((_, format)) = &refused {
+                     unchanged.set(*format == self.format);
+@@ -958,9 +992,9 @@ impl StackDialog for ParagraphDialog {
+         if refused.is_some() && !unchanged.get() {
+             self.held.clear_refusal();
+         }
+-        let tabs = shown.output.picked == Some(TABS);
++        let tabs = tabs_requested.get() || shown.output.picked == Some(TABS);
+         // A held OK (or Tabs…) stays open: its pick files the answer, and only Cancel closes.
+-        if self.hold && matches!(shown.output.picked, Some(OK | TABS)) {
++        if (self.hold && matches!(shown.output.picked, Some(OK | TABS))) || tabs_requested.get() {
+             if !valid.get() {
+                 return None;
+             }
+diff --git a/crates/ui-canvas/src/canvas/scrollbars/mod.rs b/crates/ui-canvas/src/canvas/scrollbars/mod.rs
+index 5597435c4eedff730b94acec99cd19d482e6828f..7dcfc253db7d6d621983027026971cdbbaf039cd 100644
+--- a/crates/ui-canvas/src/canvas/scrollbars/mod.rs
++++ b/crates/ui-canvas/src/canvas/scrollbars/mod.rs
+@@ -466,6 +466,10 @@ pub struct CanvasScrollbars<'a> {
+     #[prop(flag)]
+     #[style_key]
+     document_chrome: bool,
++    /// Thin overlay bars for compact reading surfaces; finger scrolling remains on the canvas.
++    #[prop]
++    #[style_key]
++    compact: bool,
+     /// While the vertical thumb drags, the bars show the tip this builds from the view as the drag moved it, beside the
+     /// thumb on the reading-start side.
+     #[prop]
+@@ -486,6 +490,7 @@ impl<'a> CanvasScrollbars<'a> {
+             bars: ShownBars::Both,
+             covered: CoveredEdges::default(),
+             document_chrome: false,
++            compact: false,
+             floating: false,
+             tip: None,
+             held: None,
+@@ -644,8 +649,8 @@ impl Component for CanvasScrollbars<'_> {
+     fn style(cx: &StyleCx<'_>, key: CanvasScrollbarsStyleKey) -> ScrollbarsStyle {
+         let kind = if key.floating && !key.document_chrome { ScrollBarKind::Floating } else { ScrollBarKind::Docked };
+         let mut look = cx.scroll_bar_of(kind);
+-        let (thickness, margin) = bar_size(cx.tokens, key.document_chrome);
+-        if kind == ScrollBarKind::Docked {
++        let (thickness, margin) = if key.compact { (3.0, 2.0) } else { bar_size(cx.tokens, key.document_chrome) };
++        if key.compact || kind == ScrollBarKind::Docked {
+             look.thickness = thickness;
+         }
+         let document = key.document_chrome.then(|| {
+diff --git a/crates/ui-canvas/tests/it/canvas/editor.rs b/crates/ui-canvas/tests/it/canvas/editor.rs
+index 2b2d418b44499b0b85d1822dc2bb7aa5f56254a4..783ce3621d0cc0feaa0ad939339e5bb6a92aa046 100644
+--- a/crates/ui-canvas/tests/it/canvas/editor.rs
++++ b/crates/ui-canvas/tests/it/canvas/editor.rs
+@@ -128,6 +128,35 @@ fn a_paste_events_text_reaches_the_body_with_the_editors_paste() {
+     assert!(passes.last().is_some_and(|(_, text)| text.is_none()), "a later pass carries none: {passes:?}");
+ }
+ 
++#[trial]
++fn a_paste_events_text_is_only_exposed_to_the_focused_canvas() {
++    let seen: Rc<RefCell<Vec<(usize, PassPaste)>>> = Rc::default();
++    let shown = Rc::clone(&seen);
++    let mut fixture = Fixture::new(move |ui| {
++        let room = ui.available_rect_before_wrap();
++        for (index, label) in ["First page", "Second page"].iter().enumerate() {
++            let left = room.left() + room.width() * index as f32 / 2.0;
++            let area = Rect::from_min_size(egui::pos2(left, room.top()), Vec2::new(room.width() / 2.0, room.height()));
++            let view = CanvasView::new(area, Point::new(PAGE.width / 2.0, PAGE.height / 2.0), 1.0);
++            let _ = Canvas::new(*label).document(PAGE).editor(EditorPurpose::Text).view(view).show_at(ui, area, |_, body| {
++                let Some(pass) = tool_pass(&body.env) else { return };
++                shown.borrow_mut().push((index, (pass.editor_input.to_vec(), pass.pasted.as_deref().map(str::to_owned))));
++            });
++        }
++    });
++    fixture.room(ROOM);
++    fixture.settle();
++    for focused in 0..2 {
++        fixture.click_at(egui::pos2(ROOM.x * (focused as f32 + 0.5) / 2.0, ROOM.y / 2.0));
++        seen.borrow_mut().clear();
++        fixture.frame(vec![Event::Paste("owned text".into())]);
++        fixture.frame(vec![]);
++        let passes = seen.take();
++        assert!(passes.iter().any(|(index, (_, text))| *index == focused && text.as_deref() == Some("owned text")));
++        assert!(passes.iter().filter(|(index, _)| *index != focused).all(|(_, (_, text))| text.is_none()));
++    }
++}
++
+ /// Guards `EditorHandle::report` for an editor whose view describes its text (a page editor): its report has no lines,
+ /// so its caret reaches the input method and no empty text is announced on the canvas's node.
+ #[trial]
+diff --git a/crates/ui-contract/src/contract/cx/pointer.rs b/crates/ui-contract/src/contract/cx/pointer.rs
+index 1461def3a6cab3b421ec1a6c231ad5ec25b78515..c7f18031a5bd3f5e41c1880df5a9bc7821c37021 100644
+--- a/crates/ui-contract/src/contract/cx/pointer.rs
++++ b/crates/ui-contract/src/contract/cx/pointer.rs
+@@ -178,10 +178,25 @@ impl Pointer for CxCore<'_> {
+ 
+     fn take_wheel(&mut self) -> Option<Wheel> {
+         let mut wheel = wheel::take(&self.ctx, self.id)?;
++        // Host egui modals are not entries in craft's overlay registry. Apply the
++        // same layer gate as pointer presses before delivering a routed share.
++        // Keep its gesture blocked through trackpad momentum after the modal closes.
++        let modal_blocked = !crate::runtime::sampler::root_takes_press(
++            &self.ctx,
++            Some(self.id),
++            self.response.layer_id,
++            wheel.at.unwrap_or(self.response.rect.center()),
++            false,
++        );
++        if modal_blocked {
++            wheel::mark_modal(&self.ctx, self.id);
++            self.block_wheel_run();
++            self.stop_wheel_ease();
++        }
+         if let (Some(at), Some(map)) = (wheel.at, areas::layer_map(&self.ctx, self.response.layer_id)) {
+             wheel.at = Some(map.to_layer(at));
+         }
+-        if !self.wheel_blocked() {
++        if !modal_blocked && !self.wheel_blocked() {
+             return Some(wheel);
+         }
+         // The notches of a blocked gesture are taken and dropped, so they neither step the component nor scroll what
+@@ -221,6 +236,11 @@ impl Pointer for CxCore<'_> {
+     }
+ 
+     fn ease_wheel(&mut self, pan: Vec2) -> Vec2 {
++        let at = self.ctx.pointer_latest_pos().unwrap_or(self.response.rect.center());
++        if !crate::runtime::sampler::root_takes_press(&self.ctx, Some(self.id), self.response.layer_id, at, false) {
++            self.stop_wheel_ease();
++            return Vec2::ZERO;
++        }
+         wheel::ease(&self.ctx, self.id, pan)
+     }
+ 
+diff --git a/crates/ui-contract/src/runtime/egui/injected.rs b/crates/ui-contract/src/runtime/egui/injected.rs
+index 065eff6dbee2c9ef3f16a3ace04c3aae8c2abe0c..ddc096f6ed9ec28477e17fcf54e94dae506a0c12 100644
+--- a/crates/ui-contract/src/runtime/egui/injected.rs
++++ b/crates/ui-contract/src/runtime/egui/injected.rs
+@@ -21,6 +21,7 @@
+ //! everything, a focus loss, or the end of the session. It is never turned into an event.
+ 
+ use std::collections::{HashMap, VecDeque};
++use std::sync::{Arc, Weak};
+ 
+ use craft_behavior::{PointerButton, PointerSample};
+ use craft_keymap::{Chord, Key, Mods};
+@@ -315,6 +316,8 @@ struct Injected {
+     lanes: HashMap<ViewportId, Lane>,
+     /// What the steps handed to the input hold, per viewport; it outlives the lanes.
+     held: HashMap<ViewportId, Held>,
++    /// Scoped holds from integrations that feed their own validated raw input queue.
++    external_buttons: Vec<(ViewportId, egui::PointerButton, Weak<()>)>,
+     /// The frame of each viewport's first input hook of its latest frame, with the viewport's pass count then. It
+     /// outlives the lanes: a request queued while a frame's first pass runs (an app's control step runs inside its
+     /// pass) makes a lane that frame's first hook never saw. A hook whose pass the integration skipped ran no pass, so
+@@ -442,6 +445,7 @@ pub(crate) fn input_hook(ctx: &Context, input: &mut egui::RawInput) -> bool {
+             injected.hooked.insert(viewport, (frame, pass_nr));
+         }
+         if blurred {
++            injected.external_buttons.retain(|(owner, _, _)| *owner != viewport);
+             let unrun = injected.lanes.get(&viewport).and_then(|lane| lane.flight.as_ref()).is_some_and(|flight| flight.pass >= pass_nr);
+             if unrun {
+                 withdraw_flight(injected, viewport, &mut input.events);
+@@ -588,7 +592,37 @@ pub(crate) fn inject_wheel(ctx: &Context, viewport: ViewportId, at: Pos2, delta:
+ /// Whether injected input holds `button` down in `viewport`, from the step that pressed it to the one that releases it
+ /// (between steps no event carries the hold).
+ pub(crate) fn held_button(ctx: &Context, viewport: ViewportId, button: egui::PointerButton) -> bool {
+-    Service::<Injected>::run(ctx, |injected| injected.held.get(&viewport).is_some_and(|held| held.buttons.contains(&button)))
++    Service::<Injected>::run(ctx, |injected| {
++        injected.external_buttons.retain(|(_, _, alive)| alive.strong_count() > 0);
++        injected.held.get(&viewport).is_some_and(|held| held.buttons.contains(&button))
++            || injected.external_buttons.iter().any(|(owner, held, _)| *owner == viewport && *held == button)
++    })
++}
++
++/// Ownership of a synthetic button delivered by an integration's own raw-input queue.
++/// This does not inject input or bypass modal, focus, or hit-testing rules. Keep it
++/// only from delivery of a press until its release/cancellation; dropping the last
++/// token restores physical lost-release recovery. Tokens are specific to a context,
++/// viewport and button; separate integrations can hold the same button independently.
++#[must_use = "dropping the token ends the external synthetic button hold"]
++pub struct ExternalPointerHold {
++    _alive: Arc<()>,
++}
++
++pub(crate) fn hold_external_pointer_button(ctx: &Context, viewport: ViewportId, button: egui::PointerButton) -> ExternalPointerHold {
++    Service::<Injected>::run(ctx, |injected| {
++        injected.external_buttons.retain(|(_, _, alive)| alive.strong_count() > 0);
++        if let Some(alive) = injected
++            .external_buttons
++            .iter()
++            .find_map(|(owner, held, alive)| (*owner == viewport && *held == button).then(|| alive.upgrade()).flatten())
++        {
++            return ExternalPointerHold { _alive: alive };
++        }
++        let alive = Arc::new(());
++        injected.external_buttons.push((viewport, button, Arc::downgrade(&alive)));
++        ExternalPointerHold { _alive: alive }
++    })
+ }
+ 
+ /// Whether injected input holds the key that types `key` down in `viewport` with a key event, from the step that pressed
+diff --git a/crates/ui-contract/src/runtime/keys/input.rs b/crates/ui-contract/src/runtime/keys/input.rs
+index 813776008b724f4d6107978158cc7ab8eb0cc484..f4b32ef5d8537e14ea084d5d5262dcbdd655644f 100644
+--- a/crates/ui-contract/src/runtime/keys/input.rs
++++ b/crates/ui-contract/src/runtime/keys/input.rs
+@@ -16,6 +16,20 @@ use craft_keymap::{Chord, Key, KeyInput, Layout, Mods};
+ use egui::{Context, Event, Id, ViewportId};
+ use std::sync::Arc;
+ 
++// Opt-in, bounded Escape/focus diagnostics. No typed text, paths or document data.
++pub(super) fn trace_escape_input(message: std::fmt::Arguments<'_>) {
++    use std::sync::{
++        OnceLock,
++        atomic::{AtomicUsize, Ordering},
++    };
++    static ENABLED: OnceLock<bool> = OnceLock::new();
++    static COUNT: AtomicUsize = AtomicUsize::new(0);
++    if *ENABLED.get_or_init(|| std::env::var("POLYMATH_TRACE_ESCAPE").is_ok_and(|value| value == "1")) && COUNT.fetch_add(1, Ordering::Relaxed) < 256
++    {
++        eprintln!("[escape/runtime] {message}");
++    }
++}
++
+ /// What the strip of one event decided.
+ struct Strip<'a> {
+     os: Os,
+@@ -165,6 +179,17 @@ impl Strip<'_> {
+         match event {
+             KeyEvent::Press { key, input, repeat } => {
+                 alt.other_key = true;
++                if key == Key::Escape {
++                    trace_escape_input(format_args!(
++                        "strip press repeat={} held={} foreign={} host={} captured={} claimed={}",
++                        repeat,
++                        down.contains(&Key::Escape),
++                        self.foreign,
++                        self.host,
++                        self.press_captured,
++                        self.claims.framework.iter().chain(&self.claims.host).any(|chord| chord.key == Key::Escape)
++                    ));
++                }
+                 let repeat = repeat || input.physical.or(input.typed).is_some_and(|held| down.contains(&held));
+                 let pushed = batch.presses.len();
+                 let claims = batch.claimed.len();
+@@ -225,6 +250,9 @@ impl Strip<'_> {
+             KeyEvent::Release { input } => {
+                 // The press's text comes before its release: a text after it is no press's.
+                 let key = input.physical.or(input.typed);
++                if key == Some(Key::Escape) {
++                    trace_escape_input(format_args!("strip release held={}", down.contains(&Key::Escape)));
++                }
+                 if batch.last_press.as_ref().is_some_and(|last| last.input.physical.or(last.input.typed) == key) {
+                     batch.last_press = None;
+                 }
+diff --git a/crates/ui-contract/src/runtime/keys/route.rs b/crates/ui-contract/src/runtime/keys/route.rs
+index e15893ec78812ffc68bccdc4fa5fd00a6b677be0..bca429c32818a29835fb3476086f5e35a9b92e38 100644
+--- a/crates/ui-contract/src/runtime/keys/route.rs
++++ b/crates/ui-contract/src/runtime/keys/route.rs
+@@ -278,6 +278,18 @@ pub(crate) fn begin(ctx: &Context, press_captured: bool) -> EscapeRouting {
+     // PLAN: a repeat Tab of a held-over key is not gated; `take_nav` reads `batch.tabs` before this hook runs (owner: focus).
+     // One Escape press cancels once: its repeats cancel nothing more, in the layer it closed or in what that uncovered.
+     let kept: Vec<&EscapePress> = batch.escapes.iter().filter(|escape| !escape.repeat).collect();
++    if !batch.escapes.is_empty() || batch.claimed.iter().any(|chord| chord.key == Key::Escape) {
++        super::input::trace_escape_input(format_args!(
++            "route escapes={} fresh={} claimed={} captured={} focused={:?} host={} modal={}",
++            batch.escapes.len(),
++            kept.len(),
++            batch.claimed.iter().any(|chord| chord.key == Key::Escape),
++            press_captured,
++            focused,
++            host,
++            modal
++        ));
++    }
+     let escapes = craft_behavior::focus::route_escapes(kept.len(), press_captured);
+     let mut cancel_mods = None;
+     // With a captured press the first kept Escape is the press's; the others are the components' cancels.
+diff --git a/crates/ui-contract/src/runtime/windows.rs b/crates/ui-contract/src/runtime/windows.rs
+index f8a642565f04a2693771f3e4efef6837dbd0a3e7..1f659ecdb51d60e370d767c35bcc2256bb19e3ed 100644
+--- a/crates/ui-contract/src/runtime/windows.rs
++++ b/crates/ui-contract/src/runtime/windows.rs
+@@ -20,7 +20,7 @@ use craft_window::system::{HeldButtons, WindowSystem};
+ use egui::{Context, Id, Pos2, Rect, Vec2, ViewportId};
+ use std::sync::{Arc, Mutex};
+ 
+-pub use crate::runtime::egui::injected::{InjectedPointer, Released};
++pub use crate::runtime::egui::injected::{ExternalPointerHold, InjectedPointer, Released};
+ pub use crate::runtime::egui::screenshot::{ScreenshotError, ScreenshotFacts, ScreenshotSlot};
+ 
+ mod band;
+diff --git a/crates/ui-contract/src/runtime/windows/host.rs b/crates/ui-contract/src/runtime/windows/host.rs
+index c544fdb530fd0f0c723e246a77613ba898c88b23..8c7250e60078ee40c4f12cd21151fbaff46638a0 100644
+--- a/crates/ui-contract/src/runtime/windows/host.rs
++++ b/crates/ui-contract/src/runtime/windows/host.rs
+@@ -186,6 +186,14 @@ impl WindowHost {
+         injected::inject_pointer(&self.ctx, viewport, step);
+     }
+ 
++    /// Register a button pressed by an integration's own raw-input queue. The caller
++    /// must drop the token on release, cancellation, focus loss, or teardown. This
++    /// prevents physical-button polling from releasing a synthetic drag between its
++    /// events; it neither injects events nor changes modal/hit-testing admission.
++    pub fn hold_external_pointer_button(&self, viewport: ViewportId, button: egui::PointerButton) -> super::ExternalPointerHold {
++        injected::hold_external_pointer_button(&self.ctx, viewport, button)
++    }
++
+     /// Queues `key` held down in `viewport` with no key event, on a pass of its own: no shortcut or key stage sees it,
+     /// only [`injected_holds`](Self::injected_holds), until [`inject_let_go`](Self::inject_let_go). It ends where
+     /// injected input is dropped: a withdrawal, a window focus loss, a cancel, the end of the injection session.
+diff --git a/crates/ui-contract/tests/it/runtime/windows.rs b/crates/ui-contract/tests/it/runtime/windows.rs
+index a44bd0a9f81890d2b278f538c2653f6967175862..ae573cf7a9200405879f0a876f81e85e46078ff5 100644
+--- a/crates/ui-contract/tests/it/runtime/windows.rs
++++ b/crates/ui-contract/tests/it/runtime/windows.rs
+@@ -40,6 +40,58 @@ fn child() -> ViewportId {
+     ViewportId::from_hash_of("child")
+ }
+ 
++/// An integration's raw queue owns a synthetic press across idle/move frames,
++/// even when the real mouse is up. The last owner's cleanup restores recovery.
++#[trial]
++fn external_synthetic_button_owners_preserve_drags_and_restore_physical_recovery() {
++    use craft_ui::testing::windows::HeldButtons;
++
++    let system = Arc::new(FakeSystem::new());
++    system.set_buttons_held(Some(HeldButtons::NONE));
++    let windows = Windows::with(InstallSpec::new(ShellInfo::default(), system));
++    let host = WindowHost::of(&windows.ctx);
++    let down = Cell::new(false);
++    let frame = |events| windows.frame(events, vec![], |ui| down.set(ui.input(|input| input.pointer.primary_down())));
++    let at = Pos2::new(50.0, 50.0);
++    frame(vec![]);
++    let first = host.hold_external_pointer_button(ViewportId::ROOT, egui::PointerButton::Primary);
++    let second = host.hold_external_pointer_button(ViewportId::ROOT, egui::PointerButton::Primary);
++    frame(vec![moved(at), press(at)]);
++    frame(vec![]);
++    frame(vec![moved(at + Vec2::new(30.0, 0.0))]);
++    assert!(down.get(), "OS mouse-up must not release the integration's held drag");
++    drop(first);
++    frame(vec![]);
++    assert!(down.get(), "one integration's cleanup cannot release another owner's hold");
++    drop(second);
++    frame(vec![]);
++    assert!(!down.get(), "the last owner's cleanup restores lost-release recovery");
++
++    let other_viewport = host.hold_external_pointer_button(child(), egui::PointerButton::Primary);
++    let other_button = host.hold_external_pointer_button(ViewportId::ROOT, egui::PointerButton::Secondary);
++    frame(vec![press(at)]);
++    frame(vec![]);
++    assert!(!down.get(), "unrelated viewport/button holds cannot mask a real lost release");
++    drop((other_viewport, other_button));
++
++    let other_windows = Windows::with(InstallSpec::new(ShellInfo::default(), Arc::new(NoWindows)));
++    let other_context = WindowHost::of(&other_windows.ctx).hold_external_pointer_button(ViewportId::ROOT, egui::PointerButton::Primary);
++    frame(vec![press(at)]);
++    frame(vec![]);
++    assert!(!down.get(), "a token in another context cannot affect this window's physical recovery");
++    drop(other_context);
++
++    let hold = host.hold_external_pointer_button(ViewportId::ROOT, egui::PointerButton::Primary);
++    frame(vec![press(at)]);
++    frame(vec![release(at)]);
++    assert!(!down.get(), "an actual release still reaches egui while the token lives");
++    frame(vec![Event::WindowFocused(false)]);
++    frame(vec![Event::WindowFocused(true), press(at)]);
++    frame(vec![]);
++    assert!(!down.get(), "focus loss revokes the old hold even before its integration drops it");
++    drop(hold);
++}
++
+ /// A modal layer with a fixed body.
+ #[derive(craft_ui::contract::Component)]
+ #[component(container)]
+diff --git a/crates/ui-patterns/src/patterns/form_dialogs/dialog.rs b/crates/ui-patterns/src/patterns/form_dialogs/dialog.rs
+index 9b73226c2cdb4f6a7967b06f2a22c81001563552..e2d90540aad3ec8a0c767a223f74fbba149a2411 100644
+--- a/crates/ui-patterns/src/patterns/form_dialogs/dialog.rs
++++ b/crates/ui-patterns/src/patterns/form_dialogs/dialog.rs
+@@ -785,7 +785,6 @@ impl<'a> ParamDialog<'a> {
+         let alt_resets = alt_resets && !read_only;
+         // The footer `FormDialog` builds for this pass, made the same way, so its `pick` reads `FormOutput::picked`.
+         let footer = ResetFooter::new(ui, cancel_label.clone(), alt_resets);
+-        let tabbed = !tabs.is_empty();
+         let every = every_param(Cow::Borrowed(&*params), &tabs);
+         let read_only_ok = read_only
+             .then(|| FooterButton::new(ok_label.clone().unwrap_or_else(|| env.words::<CommonWords>().ok.clone()), DialogRole::Accept).key(ok_key));
+@@ -803,8 +802,8 @@ impl<'a> ParamDialog<'a> {
+             .alt_resets(alt_resets)
+             .outer_gesture(outer_gesture)
+             .history(history)
+-            // The tab strip is a collection in the body, as a browse list is.
+-            .collection_body(collection_body.unwrap_or(tabbed))
++            // Tabs do not own scrolling for the form below them.
++            .collection_body(collection_body.unwrap_or(false))
+             .closable(closable)
+             .close_unchanged(close_unchanged)
+             .enter_confirms(enter_confirms)
+diff --git a/crates/ui-widgets/src/text/number.rs b/crates/ui-widgets/src/text/number.rs
+index c3620990aa20b9e7d55a18f33d6053cc557783eb..d50f7099c5b0462a06b69ef7a6c613f4ad18d710 100644
+--- a/crates/ui-widgets/src/text/number.rs
++++ b/crates/ui-widgets/src/text/number.rs
+@@ -270,6 +270,8 @@ pub struct NumberField<'a, V: NumberValue + 'static = Option<f64>> {
+     step_arrows: StepArrows,
+     #[style_key]
+     status_zoom: bool,
++    #[style_key]
++    framed_zoom: bool,
+     /// `Inline` sets the field's content width, role `Label`, not mono, tabular, accent ink, `inline`, arrows from the
+     /// end and an Enter that leaves the edit (as a hot number does); `Framed` is the field as before. Named `field_look` because `look` holds the scope's `NumberLook`.
+     #[style_key]
+@@ -482,6 +484,7 @@ impl<'a, V: NumberValue + 'static> NumberField<'a, V> {
+             unit_placement: UnitPlacement::Inside,
+             step_arrows: StepArrows::Hidden,
+             status_zoom: false,
++            framed_zoom: false,
+             field_look: super::FieldLook::default(),
+             handle_ink: TextInk::Muted,
+             presets: None,
+@@ -609,6 +612,11 @@ impl<'a, V: NumberValue + 'static> NumberField<'a, V> {
+         self.sizing(Sizing::Content)
+     }
+ 
++    pub(super) fn framed_zoom(mut self) -> Self {
++        self.framed_zoom = true;
++        self.status_zoom()
++    }
++
+     /// A drag on the field's side label scrubs the value too, with or without the focus in the field.
+     #[must_use]
+     pub fn scrub_by_label(mut self) -> Self {
+@@ -1116,7 +1124,7 @@ impl<V: NumberValue + 'static> Component for NumberField<'_, V> {
+     fn style(cx: &StyleCx<'_>, key: NumberFieldStyleKey<V>) -> NumberStyle {
+         let field = FieldStyle::at(cx).look(cx, key.field_look);
+         let mut surface = field.surface.clone();
+-        if key.status_zoom {
++        if key.status_zoom && !key.framed_zoom {
+             surface.kind = None;
+             surface.radius = CornerRadius::ZERO;
+             // Use the theme's recessed field color; focus and invalid states still use the usual borders.
+@@ -1125,7 +1133,7 @@ impl<V: NumberValue + 'static> Component for NumberField<'_, V> {
+             if let Some(border) = &mut surface.border {
+                 border.off = States::new(clear, clear, clear, clear);
+             }
+-        } else if cx.env::<NumberLook>() == NumberLook::Plain {
++        } else if !key.framed_zoom && cx.env::<NumberLook>() == NumberLook::Plain {
+             // The box shows while the field has focus, in an edit; at rest the value is text on the panel.
+             let clear = cx.color(Rgba::TRANSPARENT);
+             surface.kind = None;
+diff --git a/crates/ui-widgets/src/text/zoom_field.rs b/crates/ui-widgets/src/text/zoom_field.rs
+index 8d5d3a96676a178d9cbf9b532e9bcfb6c9222aec..f128929004fc8cafbd56cf08af8aa192b9c0280c 100644
+--- a/crates/ui-widgets/src/text/zoom_field.rs
++++ b/crates/ui-widgets/src/text/zoom_field.rs
+@@ -39,6 +39,7 @@ pub struct ZoomField {
+     scrub: bool,
+     enabled: bool,
+     status_bar: bool,
++    compact_toolbar: bool,
+     scale: ZoomScale,
+     clamp_out_of_range: bool,
+     colon_ratio: bool,
+@@ -78,6 +79,7 @@ impl ZoomField {
+             scrub: false,
+             enabled: true,
+             status_bar: false,
++            compact_toolbar: false,
+             scale: ZoomScale::Device,
+             clamp_out_of_range: false,
+             colon_ratio: false,
+@@ -96,6 +98,7 @@ impl ZoomField {
+             scrub: false,
+             enabled: true,
+             status_bar: false,
++            compact_toolbar: false,
+             scale: ZoomScale::Device,
+             clamp_out_of_range: false,
+             colon_ratio: false,
+@@ -155,6 +158,13 @@ impl ZoomField {
+         self
+     }
+ 
++    /// Shows a compact framed field with the percentage centred as a single editable value.
++    #[must_use]
++    pub fn compact_toolbar(mut self) -> Self {
++        self.compact_toolbar = true;
++        self
++    }
++
+     /// Shows the field and reports the view changes it made.
+     pub fn show(self, ui: &mut Ui) -> ZoomFieldOutput {
+         self.show_in(ui, None)
+@@ -218,7 +228,9 @@ impl ZoomField {
+         if self.scrub {
+             field = field.scrub_by_label();
+         }
+-        if self.status_bar {
++        if self.compact_toolbar {
++            field = field.framed_zoom().size(craft_theme::ControlSize::Sm);
++        } else if self.status_bar {
+             field = field.status_zoom();
+         }
+         if self.clamp_out_of_range {
+diff --git a/vendor/bzip2-rs/Cargo.toml b/vendor/bzip2-rs/Cargo.toml
+index c67a21f3d87fccdb5301d97e2cbce8715e1591dc..983fc09fe56dbbd18f53b313e0314d087bbd498a 100644
+--- a/vendor/bzip2-rs/Cargo.toml
++++ b/vendor/bzip2-rs/Cargo.toml
+@@ -16,3 +16,6 @@ nightly = ["rustc_1_40", "crc32fast/nightly"]
+ rustc_1_37 = []
+ rustc_1_40 = ["rustc_1_37", "tinyvec/rustc_1_40"]
+ rustc_1_51 = []
++
++# This excluded vendored crate must not join an enclosing checkout workspace.
++[workspace]
+diff --git a/vendor/bzip2-rs/src/decoder/slice.rs b/vendor/bzip2-rs/src/decoder/slice.rs
+index 7beb76ff680673df2140970c2933d2b7e2065e18..953cd87072ee60e9234ddff545d1892b9764c108 100644
+--- a/vendor/bzip2-rs/src/decoder/slice.rs
++++ b/vendor/bzip2-rs/src/decoder/slice.rs
+@@ -19,10 +19,18 @@ pub struct SliceDecoderReader<'a> {
+ impl<'a> SliceDecoderReader<'a> {
+     /// Read a validated bzip2 header and borrow the remaining compressed input.
+     pub fn new(input: &'a [u8]) -> io::Result<Self> {
+-        let header = input.get(..4).ok_or_else(|| io::Error::from(io::ErrorKind::UnexpectedEof))?;
++        let header = input
++            .get(..4)
++            .ok_or_else(|| io::Error::from(io::ErrorKind::UnexpectedEof))?;
+         let header = Header::parse([header[0], header[1], header[2], header[3]])?;
+-        let rest = input.get(4..).ok_or_else(|| io::Error::from(io::ErrorKind::UnexpectedEof))?;
+-        Ok(Self { bits: BitReader::new(rest), block: Block::new(header), done: false })
++        let rest = input
++            .get(4..)
++            .ok_or_else(|| io::Error::from(io::ErrorKind::UnexpectedEof))?;
++        Ok(Self {
++            bits: BitReader::new(rest),
++            block: Block::new(header),
++            done: false,
++        })
+     }
+ }
+ 
+diff --git a/vendor/hayro-cmap/Cargo.toml b/vendor/hayro-cmap/Cargo.toml
+index 3818d177b6dcc5c0d754bc3ecf1a3422476c7e2f..01befb0cc8cb55ec4205f6de89029e9382fcf7b1 100644
+--- a/vendor/hayro-cmap/Cargo.toml
++++ b/vendor/hayro-cmap/Cargo.toml
+@@ -85,3 +85,6 @@ unused_import_braces = "warn"
+ unused_lifetimes = "warn"
+ unused_macro_rules = "warn"
+ unused_qualifications = "warn"
++
++# This excluded vendored crate must not join an enclosing checkout workspace.
++[workspace]
+diff --git a/vendor/hayro-interpret/Cargo.toml b/vendor/hayro-interpret/Cargo.toml
+index a3b936176ca271983f7c81da32877a3be320c8af..673ec0d295be9263c3f8fe32bb6e2be17e48e20a 100644
+--- a/vendor/hayro-interpret/Cargo.toml
++++ b/vendor/hayro-interpret/Cargo.toml
+@@ -137,3 +137,6 @@ unused_import_braces = "warn"
+ unused_lifetimes = "warn"
+ unused_macro_rules = "warn"
+ unused_qualifications = "warn"
++
++# This excluded vendored crate must not join an enclosing checkout workspace.
++[workspace]
+diff --git a/vendor/hayro-jbig2/Cargo.toml b/vendor/hayro-jbig2/Cargo.toml
+index 1efdc40b014f340fc12872724b2a1c3d4f26a0c8..8f7a1112bef7154047d84fa5eec49d14a2de3ac6 100644
+--- a/vendor/hayro-jbig2/Cargo.toml
++++ b/vendor/hayro-jbig2/Cargo.toml
+@@ -127,3 +127,6 @@ unused_import_braces = "warn"
+ unused_lifetimes = "warn"
+ unused_macro_rules = "warn"
+ unused_qualifications = "warn"
++
++# This excluded vendored crate must not join an enclosing checkout workspace.
++[workspace]
+diff --git a/vendor/hayro-postscript/Cargo.toml b/vendor/hayro-postscript/Cargo.toml
+index b1d53c3f3fdd0670daf6131be554d0afb2d93931..3a5ed0ffbfa2a0a039cf89599c8cec0b5d320a5e 100644
+--- a/vendor/hayro-postscript/Cargo.toml
++++ b/vendor/hayro-postscript/Cargo.toml
+@@ -68,3 +68,6 @@ unused_import_braces = "warn"
+ unused_lifetimes = "warn"
+ unused_macro_rules = "warn"
+ unused_qualifications = "warn"
++
++# This excluded vendored crate must not join an enclosing checkout workspace.
++[workspace]
+diff --git a/vendor/hayro-syntax/Cargo.toml b/vendor/hayro-syntax/Cargo.toml
+index 8a3e3f5a4e46e318add621c9c33ae04df3cfda37..ed019cdd124f00bd1b3f7c75150f8570b91bfe37 100644
+--- a/vendor/hayro-syntax/Cargo.toml
++++ b/vendor/hayro-syntax/Cargo.toml
+@@ -159,3 +159,6 @@ unused_import_braces = "warn"
+ unused_lifetimes = "warn"
+ unused_macro_rules = "warn"
+ unused_qualifications = "warn"
++
++# This excluded vendored crate must not join an enclosing checkout workspace.
++[workspace]
+diff --git a/vendor/hayro/Cargo.toml b/vendor/hayro/Cargo.toml
+index 87ab46a239665a340310707f03bf0e16f0e80e31..b5045fac50b4ab2ef8abdf4cce2ba1773f0553c7 100644
+--- a/vendor/hayro/Cargo.toml
++++ b/vendor/hayro/Cargo.toml
+@@ -120,3 +120,6 @@ unused_import_braces = "warn"
+ unused_lifetimes = "warn"
+ unused_macro_rules = "warn"
+ unused_qualifications = "warn"
++
++# This excluded vendored crate must not join an enclosing checkout workspace.
++[workspace]
+diff --git a/vendor/krilla/Cargo.toml b/vendor/krilla/Cargo.toml
+index 9895fedc78657acad43446de0199c663f6a7369b..3a6dc1502a6db4558e5e4c845e82210ad3e87cfc 100644
+--- a/vendor/krilla/Cargo.toml
++++ b/vendor/krilla/Cargo.toml
+@@ -163,3 +163,6 @@ version = "0.8.0"
+ 
+ [dev-dependencies.pretty_assertions]
+ version = "1.4.1"
++
++# This excluded vendored crate must not join an enclosing checkout workspace.
++[workspace]
+diff --git a/vendor/kurbo/Cargo.toml b/vendor/kurbo/Cargo.toml
+index 470c3d394d24debe3920d6830916870d296542a4..169a4d91e11361c56f2d6fb2e5e8e9fcbd054f52 100644
+--- a/vendor/kurbo/Cargo.toml
++++ b/vendor/kurbo/Cargo.toml
+@@ -228,3 +228,6 @@ unused_qualifications = "warn"
+ level = "warn"
+ priority = 0
+ check-cfg = ["cfg(nightly)"]
++
++# This excluded vendored crate must not join an enclosing checkout workspace.
++[workspace]
+diff --git a/vendor/linesweeper/Cargo.toml b/vendor/linesweeper/Cargo.toml
+index 3c476fdfd32778641eae5ecb82ee4f76223d7b5c..e4ffaafe876395ff387e2b6ea2e5363606a5c6c5 100644
+--- a/vendor/linesweeper/Cargo.toml
++++ b/vendor/linesweeper/Cargo.toml
+@@ -170,3 +170,6 @@ strip = false
+ 
+ [profile.dev.package."*"]
+ opt-level = 2
++
++# This excluded vendored crate must not join an enclosing checkout workspace.
++[workspace]
+diff --git a/vendor/skrifa/Cargo.toml b/vendor/skrifa/Cargo.toml
+index c4be99c681f45ab89a860cbc52d6348c642382c3..5915d743051268f1c12c09a8727e0fba5c88e56b 100644
+--- a/vendor/skrifa/Cargo.toml
++++ b/vendor/skrifa/Cargo.toml
+@@ -84,3 +84,6 @@ version = "1.0"
+ 
+ [dev-dependencies.serde_json]
+ version = "1.0"
++
++# This excluded vendored crate must not join an enclosing checkout workspace.
++[workspace]
+diff --git a/vendor/vello_common/Cargo.toml b/vendor/vello_common/Cargo.toml
+index 988ffb939ec923de689e2cce1cd75dbc92b1389c..431d4615a3619389e2b2173a4677f7a5ef9c7afb 100644
+--- a/vendor/vello_common/Cargo.toml
++++ b/vendor/vello_common/Cargo.toml
+@@ -156,3 +156,6 @@ unused_import_braces = "warn"
+ unused_lifetimes = "warn"
+ unused_macro_rules = "warn"
+ unused_qualifications = "warn"
++
++# This excluded vendored crate must not join an enclosing checkout workspace.
++[workspace]
+diff --git a/vendor/vello_cpu/Cargo.toml b/vendor/vello_cpu/Cargo.toml
+index bce91130722d7895aad8f64373c322ce6fb9e1dc..94167d08c63f4f5227aa8f2f5d715e96aa58fca9 100644
+--- a/vendor/vello_cpu/Cargo.toml
++++ b/vendor/vello_cpu/Cargo.toml
+@@ -190,3 +190,6 @@ unused_import_braces = "warn"
+ unused_lifetimes = "warn"
+ unused_macro_rules = "warn"
+ unused_qualifications = "warn"
++
++# This excluded vendored crate must not join an enclosing checkout workspace.
++[workspace]

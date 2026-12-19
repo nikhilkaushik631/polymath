@@ -1,0 +1,14 @@
+"""Metadata-only TTS capability discovery for the embedded local runtime."""
+from fastapi import APIRouter
+
+router = APIRouter(tags=["engines"])
+
+
+@router.get("/engines")
+async def list_engine_capabilities():
+    """List selected engines without loading models or activating other integrations."""
+    from ..services.engine_capabilities import build_engine_capabilities
+
+    # The embedded model inventory contains only the reviewed TTS engines.
+    # Keep unavailable selected engines visible with their explicit reason.
+    return {"engines": [item for item in build_engine_capabilities() if item["models"]]}

@@ -1,0 +1,23 @@
+package app.polymath;
+
+/** Playback gain for Raphael's 24 kHz mono, little-endian signed PCM stream. */
+final class RaphaelPcm {
+    private RaphaelPcm() {}
+
+    static void applyPlaybackGain(byte[] bytes) {
+        for (int i = 0; i < bytes.length; i += 2) {
+            short sample = (short) ((bytes[i] & 0xff) | (bytes[i + 1] << 8));
+            float magnitude = Math.abs((float) sample) * (8.0f / 32768.0f);
+            // Match the desktop voice. Preserve quiet dynamics and soften loud
+            // peaks above the knee, leaving headroom for Android's time stretcher.
+            if (magnitude > 0.70f) {
+                float excess = magnitude - 0.70f;
+                magnitude = 0.70f + 0.28f * excess / (0.28f + excess);
+            }
+            int output = Math.round(magnitude * 32768.0f);
+            if (sample < 0) output = -output;
+            bytes[i] = (byte) output;
+            bytes[i + 1] = (byte) (output >> 8);
+        }
+    }
+}
