@@ -1,0 +1,57 @@
+import Foundation
+
+@main
+struct PassageEdgesRegression {
+    // Each bin represents 10 ms at the runtime's native rate.
+    static func bins(_ count: Int, sample: Int16) -> Data {
+        let little = UInt16(bitPattern: sample)
+        let pair = [UInt8(truncatingIfNeeded: little), UInt8(little >> 8)]
+        return Data((0..<(count * 240)).flatMap { _ in pair })
+    }
+
+    static func main() {
+        let silence = bins(20, sample: 0)
+        let vowel = bins(8, sample: -1300)
+        let softEnding = bins(2, sample: 55)
+        let interiorPause = bins(89, sample: 5)
+        let content = vowel + interiorPause + vowel + softEnding
+        let full = silence + content + silence
+        let expected = bins(4, sample: 0) + content + bins(7, sample: 0)
+        for size in [1, 139, 480, 8091, full.count] {
+            var filter = PassageEdges()
+            var output = Data()
+            for start in stride(from: 0, to: full.count, by: size) {
+                filter.append(full[start..<min(start + size, full.count)], ending: false, to: &output)
+            }
+            filter.append(Data(), ending: true, to: &output)
+            precondition(output == expected, "Speech edges changed with packet size \(size)")
+        }
+        // A real WAV has a hard step to exactly 4,800 zero samples. The
+        // identical interior pause and every sample before the 5 ms release survive.
+        let synthetic = vowel + silence + vowel + silence
+        for size in [1, 480, 10243, synthetic.count] {
+            var release = PocketWavRelease()
+            var audio = Data()
+            for start in stride(from: 0, to: synthetic.count, by: size) {
+                release.append(synthetic[start..<min(start + size, synthetic.count)], ending: false, to: &audio)
+            }
+            release.append(Data(), ending: true, to: &audio)
+            let pad = audio.count - silence.count
+            precondition(audio.count == synthetic.count && audio.suffix(silence.count) == silence)
+            precondition(audio.prefix(pad - 240) == synthetic.prefix(pad - 240))
+            for frame in 0..<120 {
+                let i = pad - 240 + frame * 2
+                let actual = Int16(bitPattern: UInt16(audio[i]) | UInt16(audio[i + 1]) << 8)
+                precondition(Int(actual) == -1300 * (119 - frame) / 119)
+            }
+        }
+        var release = PocketWavRelease()
+        var unchanged = Data()
+        release.append(vowel + silence + vowel, ending: true, to: &unchanged)
+        precondition(unchanged == vowel + silence + vowel)
+        var filter = PassageEdges()
+        var output = Data()
+        filter.append(silence, ending: true, to: &output)
+        precondition(output == bins(4, sample: 0), "Silent passage must advance")
+    }
+}

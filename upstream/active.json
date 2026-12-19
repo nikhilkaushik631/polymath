@@ -1,5 +1,5 @@
 {
   "schema": 1,
-  "bundle": "upstream/mac-voice-text-1.1.9",
-  "manifest_sha256": "6b03df70ace3c7eae27efc24828a9843e79971c36e5850c2bc522e99684662ed"
+  "bundle": "upstream/mac-voice-syllables-1.2.0",
+  "manifest_sha256": "581218585cee30f78e73b456e76f1438aeece8bc6ff21ec9624aa28a27d257d9"
 }

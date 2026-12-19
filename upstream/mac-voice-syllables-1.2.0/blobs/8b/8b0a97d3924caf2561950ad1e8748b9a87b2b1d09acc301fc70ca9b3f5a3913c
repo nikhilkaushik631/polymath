@@ -1,0 +1,156 @@
+"""Owned offline GPX route inside the existing native candidate's lifetime.
+
+No process, build, network request, global input or user file is created here.
+The parent runner owns fixtures, authenticated control, deadline and cleanup.
+"""
+from utilities_catalogue_smoke import digest, require
+
+
+GPX = '''<?xml version="1.0"?>
+<gpx version="1.1" creator="Polymath synthetic acceptance"
+     xmlns="http://www.topografix.com/GPX/1/1">
+  <trk><name>Synthetic Walk</name><trkseg>
+    <trkpt lat="46.0" lon="7.0"><time>2026-05-01T10:00:00Z</time></trkpt>
+    <trkpt lat="46.1" lon="7.1"><time>2026-05-01T10:10:00Z</time></trkpt>
+  </trkseg></trk>
+  <trk><name>Synthetic Ride</name><trkseg>
+    <trkpt lat="47.0" lon="8.0"><time>2026-05-01T14:00:00Z</time></trkpt>
+    <trkpt lat="47.1" lon="8.1"><time>2026-05-01T14:10:00Z</time></trkpt>
+  </trkseg></trk>
+</gpx>
+'''
+
+
+def gpx_photo_png():
+    """Distinct original raster: Images deliberately deduplicates file content."""
+    import struct
+    import zlib
+
+    width, height = 64, 48
+    rows = b''.join(b'\0' + bytes((32, 96 + y * 2, 160)) * width
+                    for y in range(height))
+
+    def chunk(kind, data):
+        return (struct.pack('>I', len(data)) + kind + data
+                + struct.pack('>I', zlib.crc32(kind + data) & 0xffffffff))
+
+    return (b'\x89PNG\r\n\x1a\n'
+            + chunk(b'IHDR', struct.pack('>IIBBBBB', width, height, 8, 2, 0, 0, 0))
+            + chunk(b'IDAT', zlib.compress(rows)) + chunk(b'IEND', b''))
+
+
+def run_images_gpx_routes(call, execute, ui, shot, report, out):
+    # Import at invocation, after the dispatcher's helpers exist; avoid a module cycle.
+    from full_target_ui_routes import scope_png, wait_value
+
+    source = out / 'fixtures' / 'full-target-gpx-photo.png'
+    track = out / 'fixtures' / 'full-target-synthetic-track.gpx'
+    image = gpx_photo_png()
+    # A second name for the earlier scope fixture is intentionally skipped by
+    # content deduplication, so it cannot satisfy this route's owned-path check.
+    require(image != scope_png(), 'GPX fixture differs from the earlier scope photo')
+    source.write_bytes(image)
+    track.write_text(GPX)
+    originals = {str(path): digest(path) for path in (source, track)}
+    # Configure the real offline source before any map or photo minimap can draw.
+    # Auto-Tag only interpolates this local GPX; no geocoder/download action is used.
+    source_state = execute('images', 'map.tileSource', {'offline': True})
+    require(source_state['offline'] and source_state['urlTemplate'] is None,
+            'Offline map source has no tile URL')
+    cache_before = execute('images', 'map.cacheInfo')
+    call('app.open', {'path': str(source), 'edit': True})
+
+    def opened_photo():
+        value = ui('images', 'ui.inspect')
+        if value['active'] is not None and value['import'] is None:
+            return execute('images', 'photo.inspect')
+        return None
+
+    original = wait_value(opened_photo,
+                          lambda value: value and value['source'].get('path') == str(source),
+                          'GPX photo import', seconds=30)
+    require(original['source']['path'] == str(source), 'GPX route owns its selected photo')
+    photo_id = original['id']
+    execute('images', 'library.select', {'ids': [photo_id]})
+    execute('images', 'photo.setCaptureTime',
+            {'ids': [photo_id], 'time': '2026-05-01T16:05:00', 'each': True})
+    execute('images', 'photo.removeGps', {'ids': [photo_id]})
+
+    def photo():
+        value = execute('images', 'photo.inspect', {'id': photo_id})
+        require(value['source']['path'] == str(source), 'GPX edits remain on the owned photo')
+        return value
+
+    before = photo()
+    execute('images', 'view.map')
+
+    def state():
+        return execute('images', 'map.state')
+
+    def click(name):
+        wait_value(lambda: ui('images', 'ui.widgets', {'filter': name}),
+                   lambda rows: any(row['id'] == name for row in rows),
+                   'Visible GPX action ' + name)
+        ui('images', 'ui.clickWidget', {'id': name})
+
+    def menu_action(name):
+        click('map:tracklog')
+        click('map:tracklog:' + name)
+
+    # Same asynchronous load handler as Tracklog → Load; an owned explicit path keeps
+    # this automated route independent of OS file-dialog input and permissions.
+    execute('images', 'map.loadTrackLog', {'path': str(track)})
+    loaded = wait_value(state,
+                        lambda value: value['shown'] and value['trackLog']['loaded']
+                        and value['trackLog']['loading'] is None
+                        and value['trackLog']['drawn']['points'] >= 2,
+                        'Tracklog loads and draws', seconds=30)
+    require(loaded['trackLog']['points'] == 4 and len(loaded['trackLog']['tracks']) == 2,
+            'Both bounded synthetic tracks loaded')
+    require(45.5 < loaded['lat'] < 47.6 and 6.5 < loaded['lon'] < 8.6,
+            'Initial fit includes the complete synthetic log')
+    menu_action('track:1')
+    current = wait_value(state, lambda value: value['trackLog']['active'] == 1,
+                         'Native track menu selects Synthetic Ride')
+    require(current['trackLog']['tracks'][1]['name'] == 'Synthetic Ride',
+            'Current track matches the native menu choice')
+    execute('images', 'map.trackLog.setOffset', {'offset': '+02:00'})
+    menu_action('fit')
+    fitted = wait_value(state,
+                        lambda value: 46.95 < value['lat'] < 47.15
+                        and 7.95 < value['lon'] < 8.15,
+                        'Native Fit action fits only the active track')
+    for dark in (False, True):
+        call('app.theme', {'dark': dark})
+        shot('full-target-images-gpx-' + ('dark' if dark else 'light'))
+        require(state()['offline'], 'Track rendering retains the offline source')
+
+    menu_action('autoTag')
+    tagged = wait_value(photo, lambda value: value['meta']['gps'] is not None,
+                        'Native Auto-Tag action updates the selected photo')
+    gps = tagged['meta']['gps']
+    require(abs(gps[0] - 47.05) < 1e-6 and abs(gps[1] - 8.05) < 1e-6,
+            'Active track and +02:00 camera offset interpolate the expected GPS')
+    execute('images', 'edit.undo')
+    undone = photo()
+    require(undone['meta']['gps'] == before['meta']['gps']
+            and undone['captured'] == before['captured']
+            and undone['develop'] == before['develop'],
+            'One Undo removes only the auto-tag edit')
+    require(state()['trackLog']['active'] == 1, 'Undo retains the chosen track')
+    menu_action('clear')
+    wait_value(state, lambda value: not value['trackLog']['loaded'], 'Native Clear removes the loaded track')
+    cache_after = execute('images', 'map.cacheInfo')
+    require(cache_after == cache_before and state()['offline'], 'Offline route adds no disk tiles or source demand')
+    require(all(digest(path) == checksum for path, checksum in
+                ((source, originals[str(source)]), (track, originals[str(track)]))),
+            'Synthetic source image and GPX bytes remain unchanged')
+    report['checks'].append({
+        'name': 'Images offline GPX load, fit, current track, Auto-Tag and one Undo',
+        'status': 'passed', 'fixtures': originals,
+        'track': {'active': 1, 'name': 'Synthetic Ride', 'offset': '+02:00'},
+        'fit': {'lat': fitted['lat'], 'lon': fitted['lon'], 'zoom': fitted['zoom']},
+        'taggedGps': gps, 'offline': True, 'cacheBefore': cache_before, 'cacheAfter': cache_after,
+        'limits': 'App-injected native widget clicks; Load supplies an owned path, not OS picker input. '
+                  'Offline source/no tile URL and unchanged cache are checked, not a packet capture. '
+                  'Rendered tracks and light/dark legibility require capture review.'})

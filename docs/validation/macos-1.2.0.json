@@ -1,0 +1,114 @@
+{
+  "status": "installed-and-dmg-verified",
+  "version": "1.2.0",
+  "build": 100,
+  "platform": "macOS arm64 egui",
+  "date": "2026-12-20",
+  "source": {
+    "path": "upstream/mac-voice-syllables-1.2.0/manifest.json",
+    "sha256": "581218585cee30f78e73b456e76f1438aeece8bc6ff21ec9624aa28a27d257d9"
+  },
+  "installedExecutableSha256": "6b2eb6c3249f6b6c93ae4cb8df8a5a7acf815c64c1478bbed1e72f3477361af7",
+  "installerSha256": "8acb6dae209729e01949f3a089d6e7ffc612d0d5a29a873ad9a56b09ddd586db",
+  "installerBytes": 911233658,
+  "bundleInventorySha256": "1ab0693d5b09bf11d11a2fbf2956b3e7864dea7306aa366593a0d61adab6d59c",
+  "checks": {
+    "optimizedBuildAndSigning": "passed",
+    "verificationScope": "Focused on Raphael speech preparation and playback of the reported input.",
+    "verifiedSourceInventories": 12,
+    "mountedInstallerAndInstalledBundleMatch": true,
+    "matchedBundleEntries": 2751,
+    "strictDeepCodeSignatureVerified": true,
+    "extendedInterjections": {
+      "rustBehaviorChecks": 6,
+      "coverage": {
+        "pages": 579,
+        "hyphenatedOccurrences": 1413,
+        "distinctTokens": 873,
+        "normalizedDistinctTokens": 42,
+        "normalizedOccurrences": 97
+      },
+      "acoustic": {
+        "model": "Pocket 3.3.0, one post-EOS frame",
+        "paddedWithExtraSilence": false,
+        "trialsEach": 12,
+        "medianSeconds": [
+          4.28,
+          0.72
+        ],
+        "maxSeconds": [
+          5.68,
+          0.8
+        ],
+        "maxNoiseLikeIntervalMs": [
+          520,
+          160
+        ],
+        "recognizedLaughInThreeOfThree": true,
+        "all42NormalizedTokensNonSilent": true,
+        "tokenMedianSeconds": 0.56,
+        "tokenMaxSeconds": 1.44,
+        "tokenMaxNoiseLikeIntervalMs": 200,
+        "noiseProxy": "24 kHz PCM, 40 ms windows, RMS above 0.01, normalized autocorrelation below 0.35 at lags 55\u2013319, at least 25% power at/above 2,200 Hz. The metric includes natural aspirates."
+      },
+      "signedReader": {
+        "matchedFirstStagedPrompt": true,
+        "matchedModelRequests": 3,
+        "preservedFollowingSourceWords": 13,
+        "nonSilentModelAudioSeconds": [
+          1.0,
+          3.72,
+          1.48
+        ],
+        "renderedSequenceIds": [
+          0,
+          1,
+          2
+        ],
+        "observedHighlightRows": 3,
+        "naturalCompletion": true,
+        "appExitCode": 0,
+        "testWorkersAfterQuit": 0,
+        "audioMeasurement": "Original nonzero model response measured before muted test output."
+      }
+    },
+    "reportedPageContinuation": {
+      "page": 42,
+      "sequenceIds": [
+        10,
+        11,
+        12
+      ],
+      "normalizedPassageTokensMatched": 32,
+      "followingControlTokensMatched": 12,
+      "nonSilentModelAudioSeconds": [
+        8.76,
+        3.96
+      ],
+      "prefetchedNextPassage": true,
+      "originalDocumentModified": false,
+      "testOutputMuted": true
+    }
+  },
+  "delivery": {
+    "installedVersion": "1.2.0 (100)",
+    "runningSessionsPreserved": [
+      "1.1.9 (99)"
+    ],
+    "needsRelaunchForExistingWindow": false,
+    "afterNormalRelaunch": {
+      "runningVersion": "1.2.0 (100)",
+      "canonicalInstalledExecutableConfirmed": true,
+      "savedPdfPageVerified": 45,
+      "unusedPreviousBundleAndSidecarRemoved": true
+    }
+  },
+  "buildMeasurements": {
+    "canonicalCargoSeconds": 172.0,
+    "packagingOnlySeconds": 97.885,
+    "minimumObservedFreeBytes": 10884423680
+  },
+  "limits": [
+    "The bundled notice inventory retains the previously known missing full license text for simd_helpers 0.1.0."
+  ]
+}
