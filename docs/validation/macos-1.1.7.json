@@ -1,0 +1,71 @@
+{
+  "status": "installed-and-dmg-verified",
+  "version": "1.1.7",
+  "build": 97,
+  "platform": "macOS arm64 egui",
+  "date": "2026-12-19",
+  "source": {
+    "path": "upstream/mac-reader-reading-1.1.7/manifest.json",
+    "sha256": "5a94b104dcd38745b50bbb294e259d707b40a1cd28e9938e9169c065c10f77f1"
+  },
+  "installedExecutableSha256": "efa9ef51041910dc21f473482af704a3cbed766dd9ae795b029599b8a1b1b0d8",
+  "installerSha256": "34b466172f78e56936251c8c32fe94cdc5d047073a0b1abc80572a8ddd330db2",
+  "installerBytes": 911249397,
+  "bundleInventorySha256": "bdbaa70a590d94169ffc0b396e759d72dc36e87b94325bff3f9e142c81adf5b6",
+  "checks": {
+    "optimizedBuildAndSigning": "passed",
+    "verificationScope": "Focused on Reader narration for long plain text and selections in a split PDF.",
+    "verifiedSourceInventories": 12,
+    "mountedInstallerAndInstalledBundleMatch": true,
+    "matchedBundleEntries": 2751,
+    "strictDeepCodeSignatureVerified": true,
+    "readerNarration": {
+      "markdown": {
+        "bytes": 63036,
+        "trigger": "Markdown toolbar Read aloud",
+        "initialBytesStaged": 14,
+        "audibleSequences": [
+          0,
+          1
+        ],
+        "finalSentenceUTF8ByteOffset": 63014,
+        "completedNaturally": true,
+        "build96ControlLostLastSentence": true
+      },
+      "plainText": {
+        "bytes": 63791,
+        "trigger": "Read aloud from this page",
+        "initialBytesStaged": 14,
+        "audibleSequences": [
+          0,
+          1
+        ],
+        "stopRemovedPrivateState": true
+      },
+      "splitPdf": {
+        "independentSyntheticPdfs": 2,
+        "trigger": "Pointer drag in right pane then accessibility press of Read selection aloud",
+        "absentBeforeSelection": true,
+        "exactRightPaneGlyphsRead": 8,
+        "originalPaneIdsRetained": true
+      },
+      "signedNativeChecks": "passed"
+    }
+  },
+  "delivery": {
+    "installedVersion": "1.1.7 (97)",
+    "runningSessionsPreserved": [],
+    "needsRelaunchForExistingWindow": false,
+    "verifiedRunningMain": "Build 97 at /Applications/Polymath.app with original PDF on page 11 after its previous session quit normally.",
+    "unusedRollbackRemoved": true,
+    "supersededRawVolumeFreeIncreaseBytes": 397856768
+  },
+  "buildMeasurements": {
+    "canonicalCargoSeconds": 168.0,
+    "packagingOnlySeconds": 89.718,
+    "minimumObservedFreeBytes": 15392493568
+  },
+  "limits": [
+    "The bundled notice inventory retains the previously known missing full license text for simd_helpers 0.1.0."
+  ]
+}

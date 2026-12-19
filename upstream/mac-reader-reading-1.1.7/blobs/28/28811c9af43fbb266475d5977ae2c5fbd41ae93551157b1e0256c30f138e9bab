@@ -1,0 +1,421 @@
+//! Indexed Ogg Theora playback. Page granules locate frames; packets stay file-backed.
+use super::*;
+use craft_media::source::ByteSource;
+use craft_video::theora::{Decoder, IdentificationHeader};
+
+pub(super) const MAX_INDEX_ENTRIES: usize = 1_000_000;
+
+pub(super) fn open(source: &Source) -> Result<craft_media::ogg::OggFile> {
+    validate_index(source)?;
+    craft_media::ogg::open(source).map_err(dec_err)
+}
+
+fn validate_index(source: &Source) -> Result<()> {
+    // Check index/header budgets without reading payloads or allocating packet tables.
+    // These are metadata budgets, independent of the retained media file's byte size.
+    let mut at = 0_u64;
+    let mut entries = 0_usize;
+    let mut streams = std::collections::HashMap::<u32, (usize, usize)>::new();
+    while at < source.len() {
+        let mut header = [0; 27];
+        source.read_at(at, &mut header).map_err(dec_err)?;
+        if &header[..4] != b"OggS" || header[4] != 0 {
+            return Err(MediaError::Corrupt("invalid Ogg page header".into()));
+        }
+        let serial = u32::from_le_bytes([header[14], header[15], header[16], header[17]]);
+        let stream = streams.entry(serial).or_default();
+        let segments = usize::from(header[26]);
+        let mut lace = [0; 255];
+        source.read_at(at + 27, &mut lace[..segments]).map_err(dec_err)?;
+        let mut payload = 0_u64;
+        for size in &lace[..segments] {
+            payload += u64::from(*size);
+            if stream.0 < 3 {
+                stream.1 += usize::from(*size);
+            }
+            if *size < 255 {
+                stream.0 += 1;
+                entries += 1;
+            }
+        }
+        entries += 1;
+        if stream.1 > 1024 * 1024 || streams.len() > 16 || entries > MAX_INDEX_ENTRIES {
+            return Err(MediaError::Corrupt("Ogg headers or packet index exceed the playback memory budget".into()));
+        }
+        at = at
+            .checked_add(27 + segments as u64 + payload)
+            .filter(|end| *end <= source.len())
+            .ok_or_else(|| MediaError::Corrupt("Ogg page exceeds the retained file".into()))?;
+    }
+    Ok(())
+}
+
+/// Recognize a Theora BOS packet with fixed-size reads before the general Ogg probe
+/// can copy header packets. Audio-only files retain the existing parser's policies.
+pub(crate) fn preflight_probe(source: &Source) -> Result<()> {
+    let mut at = 0_u64;
+    let mut packets = 0_usize;
+    while at < source.len().min(craft_media::ogg::PROBE_BYTES) && packets < craft_media::ogg::PROBE_PACKETS {
+        let mut header = [0; 27];
+        if source.read_at(at, &mut header).is_err() || &header[..4] != b"OggS" || header[4] != 0 {
+            // The ordinary parser owns damage recovery. A recognized video stream below
+            // receives the same strict page validation as opening its playback index.
+            break;
+        }
+        let segments = usize::from(header[26]);
+        let mut lace = [0; 255];
+        if source.read_at(at + 27, &mut lace[..segments]).is_err() {
+            break;
+        }
+        let payload: u64 = lace[..segments].iter().map(|size| u64::from(*size)).sum();
+        let data = at + 27 + segments as u64;
+        let Some(next) = data.checked_add(payload).filter(|next| *next <= source.len()) else { break };
+        if header[5] & 2 != 0 && segments > 0 && lace[0] >= 7 {
+            let mut prefix = [0; 7];
+            source.read_at(data, &mut prefix).map_err(dec_err)?;
+            if &prefix == b"\x80theora" {
+                return validate_index(source);
+            }
+        }
+        packets += lace[..segments].iter().filter(|size| **size < 255).count();
+        at = next;
+    }
+    Ok(())
+}
+
+pub(super) fn video_stream(file: &craft_media::ogg::OggFile) -> Result<usize> {
+    let mut streams = file.streams.iter().enumerate().filter(|(_, stream)| stream.codec == craft_media::ogg::Codec::Theora);
+    let index = streams.next().map(|(index, _)| index).ok_or(MediaError::Missing("Theora video track"))?;
+    if streams.next().is_some() {
+        return Err(MediaError::Unsupported("multiple or chained Theora video streams".into()));
+    }
+    Ok(index)
+}
+
+pub(super) fn header(stream: &craft_media::ogg::Stream) -> Result<craft_video::theora::Info> {
+    let packet = stream.headers.first().ok_or(MediaError::Missing("Theora identification header"))?;
+    let info = IdentificationHeader::parse(packet).map_err(dec_err)?.info;
+    extra::frame_bytes(info.frame_width, info.frame_height)?;
+    if info.fps_num == 0 || info.fps_den == 0 {
+        return Err(MediaError::Corrupt("Theora frame rate must be nonzero".into()));
+    }
+    Ok(info)
+}
+
+/// Zero-based frame timestamps from page-ending granules, including nonzero starts.
+/// Empty repeat packets are frames too; missing trailing granules continue the timeline.
+pub(super) fn timeline(stream: &craft_media::ogg::Stream, shift: u8) -> Result<Vec<(i64, bool)>> {
+    let mut samples = Vec::new();
+    samples.try_reserve_exact(stream.packets.len()).map_err(dec_err)?;
+    let mask = 1_i64
+        .checked_shl(u32::from(shift))
+        .and_then(|value| value.checked_sub(1))
+        .ok_or_else(|| MediaError::Corrupt("invalid Theora granule shift".into()))?;
+    let mut begin = 0;
+    let mut cursor = 0_i64;
+    while begin < stream.packets.len() {
+        let end = (begin..stream.packets.len()).find(|index| stream.packets[*index].granule.is_some());
+        let last = end.unwrap_or(stream.packets.len() - 1);
+        let count = i64::try_from(last - begin + 1).map_err(dec_err)?;
+        let start = if let Some(granule) = end.and_then(|index| stream.packets[index].granule) {
+            if granule < 0 {
+                return Err(MediaError::Corrupt("negative Theora granule".into()));
+            }
+            let frame_end = (granule >> shift).checked_add(granule & mask).ok_or_else(|| MediaError::Corrupt("Theora granule overflow".into()))?;
+            frame_end
+                .checked_sub(count)
+                .filter(|start| *start >= cursor)
+                .ok_or_else(|| MediaError::Corrupt("Theora granules overlap or precede the stream start".into()))?
+        } else {
+            cursor
+        };
+        for (offset, packet) in stream.packets[begin..=last].iter().enumerate() {
+            let pts = start.checked_add(offset as i64).ok_or_else(|| MediaError::Corrupt("Theora timestamp overflow".into()))?;
+            samples.push((pts, packet.size > 0 && packet.prefix[0] & 0xC0 == 0));
+        }
+        cursor = start.checked_add(count).ok_or_else(|| MediaError::Corrupt("Theora timestamp overflow".into()))?;
+        begin = last + 1;
+    }
+    Ok(samples)
+}
+
+pub(super) struct Theora {
+    headers: [Vec<u8>; 3],
+    decoder: Option<Box<Decoder>>,
+}
+impl Theora {
+    pub fn new(stream: &craft_media::ogg::Stream) -> Result<Self> {
+        header(stream)?;
+        let headers: [Vec<u8>; 3] =
+            stream.headers.clone().try_into().map_err(|_| MediaError::Corrupt("Theora needs exactly three headers".into()))?;
+        let decoder = Decoder::from_headers(&headers[0], &headers[1], &headers[2]).map_err(dec_err)?;
+        Ok(Self { headers, decoder: Some(Box::new(decoder)) })
+    }
+}
+impl Codec for Theora {
+    fn decode(&mut self, sample: &[u8], pts: i64) -> Result<Vec<Pic>> {
+        let decoder = self.decoder.as_mut().ok_or_else(|| MediaError::Corrupt("Theora decoder could not reset".into()))?;
+        let picture = decoder.decode_packet(sample).map_err(dec_err)?;
+        // Target conversion validates/crops and flips Theora's bottom-up planes,
+        // including odd chroma offsets, rather than guessing their raster order.
+        let mut frame = craft_video::frame::VideoFrame::try_from(picture).map_err(dec_err)?;
+        frame.pts = Some(pts);
+        Ok(vec![frame::picture(frame)?])
+    }
+
+    fn flush(&mut self) -> Vec<Pic> {
+        Vec::new()
+    }
+    fn reset(&mut self) {
+        self.decoder = Decoder::from_headers(&self.headers[0], &self.headers[1], &self.headers[2]).ok().map(Box::new);
+    }
+}
+
+pub(crate) fn probe(source: &Source) -> Result<Option<crate::MediaInfo>> {
+    preflight_probe(source)?;
+    let headers = craft_media::ogg::probe(source).map_err(dec_err)?;
+    if !headers.streams.iter().any(|stream| stream.codec == craft_media::ogg::Codec::Theora) {
+        return Ok(None);
+    }
+    let file = open(source)?;
+    let stream = &file.streams[video_stream(&file)?];
+    let header = header(stream)?;
+    let samples = timeline(stream, header.keyframe_granule_shift)?;
+    let mut duration = samples.last().map_or(0.0, |(pts, _)| (*pts as f64 + 1.0) * f64::from(header.fps_den) / f64::from(header.fps_num));
+    let audio = file.streams.iter().find_map(|stream| {
+        let first = stream.headers.first()?;
+        match stream.codec {
+            craft_media::ogg::Codec::Vorbis => {
+                let header = craft_media::ogg::VorbisInfo::parse(first)?;
+                if header.sample_rate > 0 {
+                    duration = duration.max(stream.last_granule.unwrap_or(0).max(0) as f64 / f64::from(header.sample_rate));
+                }
+                Some(crate::AudioInfo { codec: "Vorbis".into(), sample_rate: header.sample_rate, channels: header.channels.into(), decodable: true })
+            }
+            craft_media::ogg::Codec::Opus => {
+                let head = craft_audio::opus::OpusHead::parse(first).ok()?;
+                duration = duration.max(stream.last_granule.unwrap_or(0).saturating_sub(i64::from(head.pre_skip)).max(0) as f64 / 48_000.0);
+                Some(crate::AudioInfo { codec: "Opus".into(), sample_rate: 48_000, channels: u16::try_from(head.channels).ok()?, decodable: true })
+            }
+            _ => None,
+        }
+    });
+    let display = crate::VideoDisplay {
+        pixel_aspect: if header.par_num > 0 && header.par_den > 0 { f64::from(header.par_num) / f64::from(header.par_den) } else { 1.0 },
+        ..Default::default()
+    };
+    Ok(Some(crate::MediaInfo {
+        container: "ogg",
+        duration_ms: (duration * 1000.0).round() as u64,
+        audio,
+        video: Some(crate::VideoInfo {
+            codec: "Theora".into(),
+            width: header.pic_width,
+            height: header.pic_height,
+            display,
+            fps: f64::from(header.fps_num) / f64::from(header.fps_den),
+            frames: samples.len() as u64,
+            decodable: true,
+        }),
+    }))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use craft_media::ogg::PageWriter;
+    use craft_video::theora::{ColorSpace, Encoder, EncoderConfig, Picture, PixelFormat};
+    use std::sync::Arc;
+
+    fn fixture() -> Vec<u8> {
+        let config =
+            EncoderConfig { width: 16, height: 16, pic_width: 12, pic_height: 10, pic_x: 2, pic_y: 2, fps_num: 10, fps_den: 1, ..Default::default() };
+        let mut encoder = Encoder::new(config).unwrap();
+        let (id, comment, setup) = encoder.headers();
+        let mut id = IdentificationHeader::parse(&id).unwrap();
+        id.info.par_num = 2;
+        id.info.par_den = 1;
+        let picture = Picture {
+            width: 16,
+            height: 16,
+            pic_width: 12,
+            pic_height: 10,
+            pic_x: 2,
+            pic_y: 2,
+            pixel_format: PixelFormat::Yuv420,
+            color_space: ColorSpace::Undefined,
+            par: (2, 1),
+            keyframe: true,
+            pts: None,
+            y: vec![80; 256],
+            u: vec![128; 64],
+            v: vec![128; 64],
+            y_stride: 16,
+            uv_stride: 8,
+        };
+        let packet = encoder.encode_frame(&picture, true).unwrap();
+        let mut writer = PageWriter::new(17);
+        let mut bytes = writer.header(&id.serialize());
+        bytes.extend(writer.header(&comment));
+        bytes.extend(writer.header(&setup));
+        bytes.extend(writer.packet(&packet, 1 << 6));
+        bytes.extend(writer.packet(&[], (1 << 6) + 1));
+        bytes.extend(writer.finish(None));
+        bytes
+    }
+
+    #[test]
+    fn ogg_theora_crops_preserves_par_repeats_and_seeks_from_retained_file() {
+        let bytes = fixture();
+        let path = std::env::temp_dir().join(format!("deckcraft-theora-{}.ogv", std::process::id()));
+        std::fs::write(&path, &bytes).unwrap();
+        for source in [Source::bytes(Arc::new(bytes.clone())), Source::file(&path).unwrap()] {
+            let info = crate::probe_source(&source).unwrap();
+            assert_eq!(info.duration_ms, 200);
+            let video = info.video.unwrap();
+            assert_eq!((video.width, video.height, video.frames), (12, 10, 2));
+            assert_eq!(video.display.pixel_aspect, 2.0);
+            let mut decoder = VideoDecoder::open_source(source).unwrap();
+            let first = decoder.next_frame().unwrap().unwrap();
+            assert_eq!((first.width, first.height, first.time), (12, 10, 0.0));
+            assert_eq!(first.rgba.len(), 12 * 10 * 4);
+            let repeat = decoder.next_frame().unwrap().unwrap();
+            assert_eq!(repeat.time, 0.1);
+            assert_eq!(repeat.rgba, first.rgba);
+            decoder.seek(0.1);
+            assert_eq!(decoder.next_frame().unwrap().unwrap(), repeat);
+            decoder.seek(0.0);
+            assert_eq!(decoder.next_frame().unwrap().unwrap(), first);
+        }
+        assert_eq!(std::fs::read(&path).unwrap(), bytes);
+        std::fs::remove_file(path).unwrap();
+    }
+
+    #[test]
+    fn multiplexed_theora_preserves_vorbis_audio_and_its_longer_duration() {
+        fn pages(mut bytes: &[u8]) -> Vec<&[u8]> {
+            let mut result = Vec::new();
+            while !bytes.is_empty() {
+                let segments = usize::from(bytes[26]);
+                let size = 27 + segments + bytes[27..27 + segments].iter().map(|b| usize::from(*b)).sum::<usize>();
+                result.push(&bytes[..size]);
+                bytes = &bytes[size..];
+            }
+            result
+        }
+        let video = fixture();
+        let audio = include_bytes!("../../tests/fixtures/tone.ogg");
+        let video_pages = pages(&video);
+        let audio_pages = pages(audio);
+        let mut mixed = Vec::new();
+        mixed.extend_from_slice(video_pages[0]);
+        mixed.extend_from_slice(audio_pages[0]);
+        for page in video_pages.iter().skip(1).chain(audio_pages.iter().skip(1)) {
+            mixed.extend_from_slice(page);
+        }
+        let expected = crate::audio::decode(&Arc::new(audio.to_vec())).unwrap();
+        // Vorbis EOS granules define presentation length. The legacy full-buffer
+        // decoder can include codec padding; its output length is not that clock.
+        let audio_file = craft_media::ogg::open(audio.as_slice()).unwrap();
+        let audio_track = audio_file.streams.iter().find(|stream| stream.codec == craft_media::ogg::Codec::Vorbis).unwrap();
+        let presentation_frames = audio_track.last_granule.unwrap() as usize;
+        assert_eq!(presentation_frames, 22_080, "the original fixture's final granule");
+        let presentation_seconds = presentation_frames as f64 / f64::from(expected.rate);
+        let path = std::env::temp_dir().join(format!("deckcraft-theora-vorbis-{}.ogv", std::process::id()));
+        std::fs::write(&path, &mixed).unwrap();
+        let source = Source::file(&path).unwrap();
+        let info = crate::probe_source(&source).unwrap();
+        assert_eq!(info.audio.as_ref().unwrap().codec, "Vorbis");
+        assert_eq!(
+            info.duration_ms,
+            (presentation_seconds * 1000.0).round() as u64,
+            "multiplexed duration={}, presentation={presentation_seconds}, legacy decoded duration={}",
+            info.duration(),
+            expected.duration()
+        );
+        let stream = crate::audio::StreamingAudio::new(source, 0.0);
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+        let window = loop {
+            assert!(stream.error().is_none(), "{:?}", stream.error());
+            if let Some(window) = stream.window(0.0) {
+                break window;
+            }
+            assert!(std::time::Instant::now() < deadline, "multiplexed Ogg audio did not load");
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        };
+        assert_eq!((window.pcm.rate, window.pcm.channels), (expected.rate, expected.channels));
+        assert_eq!(
+            window.pcm.frames(),
+            presentation_frames,
+            "native duration={}, presentation={presentation_seconds}, legacy decoded duration={}",
+            window.pcm.duration(),
+            expected.duration()
+        );
+        eprintln!(
+            "Vorbis presentation={presentation_frames} frames ({presentation_seconds:.6}s), native={} frames, legacy={} frames ({:.6}s)",
+            window.pcm.frames(),
+            expected.frames(),
+            expected.duration()
+        );
+        assert!(window.pcm.rms() > 0.01);
+        assert_eq!(std::fs::read(&path).unwrap(), mixed);
+        drop(stream);
+        std::fs::remove_file(path).unwrap();
+    }
+
+    #[test]
+    fn theora_granules_reject_overlap_and_preserve_nonzero_start() {
+        let source = Source::bytes(Arc::new(fixture()));
+        let mut file = open(&source).unwrap();
+        let stream = &mut file.streams[0];
+        assert_eq!(timeline(stream, 6).unwrap(), vec![(0, true), (1, false)]);
+        stream.packets[1].granule = Some((11 << 6) + 1);
+        assert_eq!(timeline(stream, 6).unwrap(), vec![(10, true), (11, false)]);
+        stream.packets[0].granule = Some(11 << 6);
+        stream.packets[1].granule = Some(1 << 6);
+        assert!(timeline(stream, 6).is_err());
+        assert!(timeline(stream, 64).is_err());
+    }
+
+    #[test]
+    fn ogg_bounds_reject_truncated_pages_and_oversized_coded_frames() {
+        let mut bytes = fixture();
+        bytes.pop();
+        assert!(open(&Source::bytes(Arc::new(bytes))).is_err());
+        let mut file = open(&Source::bytes(Arc::new(fixture()))).unwrap();
+        let mut id = IdentificationHeader::parse(&file.streams[0].headers[0]).unwrap();
+        id.info.frame_width = 8192;
+        id.info.frame_height = 8192;
+        file.streams[0].headers[0] = id.serialize();
+        assert!(header(&file.streams[0]).is_err());
+    }
+
+    #[test]
+    fn theora_probe_checks_header_budget_before_general_header_parsing() {
+        let mut writer = PageWriter::new(99);
+        let mut oversized = b"\x80theora".to_vec();
+        oversized.resize(1024 * 1024 + 1, 0);
+        let source = Source::bytes(Arc::new(writer.header(&oversized)));
+        let error = probe(&source).unwrap_err().to_string();
+        assert!(error.contains("Ogg headers or packet index exceed"), "{error}");
+
+        // An unrelated stream's large identification packet must not acquire the new
+        // Theora-only header policy. Its existing parser decides whether it is supported.
+        oversized[..7].copy_from_slice(b"unknown");
+        let source = Source::bytes(Arc::new(PageWriter::new(100).header(&oversized)));
+        assert!(preflight_probe(&source).is_ok());
+        let ordinary = Source::bytes(Arc::new(include_bytes!("../../tests/fixtures/tone.ogg").to_vec()));
+        assert!(probe(&ordinary).unwrap().is_none());
+
+        let mut many_streams = fixture();
+        let mut audio_only_streams = Vec::new();
+        for serial in 100..117 {
+            let page = PageWriter::new(serial).header(b"unknown");
+            many_streams.extend_from_slice(&page);
+            audio_only_streams.extend_from_slice(&page);
+        }
+        let error = probe(&Source::bytes(Arc::new(many_streams))).unwrap_err().to_string();
+        assert!(error.contains("Ogg headers or packet index exceed"), "{error}");
+        assert!(preflight_probe(&Source::bytes(Arc::new(audio_only_streams))).is_ok());
+    }
+}

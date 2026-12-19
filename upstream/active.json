@@ -1,5 +1,5 @@
 {
   "schema": 1,
-  "bundle": "upstream/mac-voice-continuation-1.1.6",
-  "manifest_sha256": "ea8f0e0e3f29feb64d7e640a0032579e98e8e30d5857edb285ec14d61ecd4bd5"
+  "bundle": "upstream/mac-reader-reading-1.1.7",
+  "manifest_sha256": "5a94b104dcd38745b50bbb294e259d707b40a1cd28e9938e9169c065c10f77f1"
 }
